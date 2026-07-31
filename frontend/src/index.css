@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-tv-bg: 244, 249, 244;
+    --color-tv-panel: 255, 255, 255;
+    --color-tv-border: 57, 181, 73;
+    --color-tv-primary: 13, 27, 42;
+    --color-tv-secondary: 74, 112, 85;
+    --color-tv-muted: 143, 175, 149;
+    --panel-border-opacity: 0.18;
+    --glass-opacity: 1; /* Solid opaque panels in light mode */
+    --shadow-panel: 0 2px 16px 0 rgba(13, 27, 42, 0.08), 0 1px 4px 0 rgba(13, 27, 42, 0.04);
+  }
+
+  .dark {
+    --color-tv-bg: 3, 21, 10; /* Dark Green #03150A */
+    --color-tv-panel: 6, 36, 17; /* Darker Green Panel #062411 */
+    --color-tv-border: 57, 181, 73;
+    --color-tv-primary: 255, 255, 255;
+    --color-tv-secondary: 143, 175, 149;
+    --color-tv-muted: 74, 112, 85;
+    --panel-border-opacity: 0.15;
+    --glass-opacity: 0.7; /* Translucent glass panels in dark mode */
+    --shadow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  body {
+    @apply bg-tv-bg text-tv-primary font-sans antialiased overflow-x-hidden transition-colors duration-500;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(57, 181, 73, 0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(57, 181, 73, 0.4); }
+
+@layer utilities {
+  .shadow-glow    { box-shadow: 0 0 24px rgba(57, 181, 73, 0.35); }
+  .shadow-glow-sm { box-shadow: 0 0 12px rgba(57, 181, 73, 0.2); }
+  .shadow-panel   { box-shadow: var(--shadow-panel); }
+}
+
+@layer components {
+
+  /* ── Glass Panel ── */
+  .glass-panel {
+    background: rgba(var(--color-tv-panel), var(--glass-opacity));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(var(--color-tv-border), var(--panel-border-opacity));
+    box-shadow: var(--shadow-panel);
+    border-radius: 1rem;
+    transition: background-color 0.5s ease, border-color 0.5s ease;
+  }
+
+  .card {
+    @apply glass-panel transition-all duration-300;
+  }
+  .card:hover {
+    border-color: rgba(57, 181, 73, 0.3);
+    box-shadow: 0 4px 24px 0 rgba(0,0,0,0.1), 0 0 16px rgba(57,181,73,0.15);
+    transform: translateY(-2px);
+  }
+  .dark .card:hover {
+    box-shadow: 0 4px 24px 0 rgba(0,0,0,0.5), 0 0 16px rgba(57,181,73,0.15);
+  }
+
+  /* ── Primary Button ── */
+  .btn-primary {
+    @apply text-white px-5 py-2.5 rounded-lg font-semibold transition-all duration-300
+           flex items-center justify-center gap-2 hover:-translate-y-0.5 relative overflow-hidden;
+    background: linear-gradient(135deg, #39B549, #1A7A27);
+    box-shadow: 0 4px 16px rgba(57, 181, 73, 0.2);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #5FD96F, #39B549);
+    box-shadow: 0 6px 24px rgba(57, 181, 73, 0.35);
+  }
+
+  /* ── Secondary Button ── */
+  .btn-secondary {
+    @apply px-5 py-2.5 rounded-lg font-semibold transition-all duration-300
+           flex items-center justify-center gap-2 hover:-translate-y-0.5;
+    background: rgba(57, 181, 73, 0.1);
+    border: 1px solid rgba(57, 181, 73, 0.2);
+    color: #39B549;
+  }
+  .btn-secondary:hover {
+    background: rgba(57, 181, 73, 0.15);
+    border-color: rgba(57, 181, 73, 0.4);
+  }
+
+  /* ── Badge ── */
+  .badge {
+    @apply px-2.5 py-1 text-xs font-semibold rounded-md flex items-center gap-1;
+    background: rgba(57, 181, 73, 0.1);
+    border: 1px solid rgba(57, 181, 73, 0.2);
+    color: #39B549;
+  }
+}
+
+/* ── Skeleton shimmer ── */
+.skeleton {
+  background: rgba(57, 181, 73, 0.05);
+  position: relative; overflow: hidden; border-radius: 0.5rem;
+}
+.skeleton::after {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, rgba(57,181,73,0) 0, rgba(57,181,73,0.08) 20%, rgba(57,181,73,0.15) 60%, rgba(57,181,73,0));
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* ── Recharts Tooltip ── */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: rgba(var(--color-tv-panel) / 0.95) !important;
+  border: 1px solid rgba(57, 181, 73, 0.2) !important;
+  box-shadow: var(--shadow-panel) !important;
+  border-radius: 0.75rem !important;
+  color: rgb(var(--color-tv-primary)) !important;
+}
+.recharts-tooltip-wrapper .recharts-tooltip-item { color: rgb(var(--color-tv-primary)) !important; }
