@@ -30,7 +30,7 @@ export default function FundsPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Mutual Funds</h1>
+          <h1 className="text-3xl font-bold text-tv-primary mb-2">Mutual Funds</h1>
           <p className="text-tv-secondary">Discover and analyze top performing Indian mutual funds.</p>
         </div>
         
@@ -42,7 +42,7 @@ export default function FundsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search funds..." 
-              className="w-full bg-tv-panel border border-tv-border rounded-md py-2 pl-9 pr-4 text-sm focus:border-accent-blue outline-none"
+              className="w-full bg-tv-panel border border-tv-border rounded-md py-2 pl-9 pr-4 text-sm text-tv-primary focus:border-accent-blue outline-none"
             />
           </div>
           <button type="submit" className="btn-primary py-2 px-3">
@@ -58,7 +58,7 @@ export default function FundsPage() {
           {funds.map(fund => (
             <div key={fund.scheme_code} className="card p-5 hover:border-tv-secondary transition-colors cursor-pointer group">
               <div className="mb-4">
-                <h3 className="font-bold text-white mb-1 group-hover:text-accent-blue transition-colors line-clamp-2">{fund.name}</h3>
+                <h3 className="font-bold text-tv-primary mb-1 group-hover:text-accent-blue transition-colors line-clamp-2">{fund.name}</h3>
                 <p className="text-xs text-tv-secondary">{fund.fund_house}</p>
               </div>
               
@@ -87,11 +87,11 @@ export default function FundsPage() {
               <div className="flex justify-between items-center text-sm">
                 <div>
                   <span className="text-tv-secondary">NAV: </span>
-                  <span className="text-white font-medium">₹{fund.nav.toFixed(2)}</span>
+                  <span className="text-tv-primary font-medium">₹{fund.nav.toFixed(2)}</span>
                 </div>
                 <div>
                   <span className="text-tv-secondary">Size: </span>
-                  <span className="text-white font-medium">₹{(fund.aum).toFixed(0)}Cr</span>
+                  <span className="text-tv-primary font-medium">₹{(fund.aum).toFixed(0)}Cr</span>
                 </div>
               </div>
             </div>

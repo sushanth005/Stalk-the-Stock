@@ -31,7 +31,7 @@ export default function SectorComparisonChart({ data }: SectorComparisonChartPro
       const data = payload[0].payload;
       return (
         <div className="bg-tv-panel border border-tv-border p-3 rounded-lg shadow-lg">
-          <p className="font-medium text-white mb-1">{data.subject}</p>
+          <p className="font-medium text-tv-primary mb-1">{data.subject}</p>
           <p className="text-sm text-tv-primary">Value: <span className="font-bold">{data.originalValue?.toFixed(2) || 'N/A'}</span></p>
           <p className="text-xs text-tv-secondary mt-1">Sector Range: {data.min} - {data.max}</p>
         </div>
@@ -43,17 +43,17 @@ export default function SectorComparisonChart({ data }: SectorComparisonChartPro
   return (
     <div className="card p-6">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-semibold text-white">Sector Comparison</h3>
+        <h3 className="text-lg font-semibold text-tv-primary">Sector Comparison</h3>
         <div className="flex bg-tv-border rounded-md p-1">
           <button 
             onClick={() => setView('radar')}
-            className={`px-3 py-1 text-sm rounded ${view === 'radar' ? 'bg-tv-panel text-white shadow' : 'text-tv-secondary hover:text-white'}`}
+            className={`px-3 py-1 text-sm rounded ${view === 'radar' ? 'bg-tv-panel text-tv-primary shadow' : 'text-tv-secondary hover:text-tv-primary'}`}
           >
             Radar
           </button>
           <button 
             onClick={() => setView('bar')}
-            className={`px-3 py-1 text-sm rounded ${view === 'bar' ? 'bg-tv-panel text-white shadow' : 'text-tv-secondary hover:text-white'}`}
+            className={`px-3 py-1 text-sm rounded ${view === 'bar' ? 'bg-tv-panel text-tv-primary shadow' : 'text-tv-secondary hover:text-tv-primary'}`}
           >
             Bar
           </button>

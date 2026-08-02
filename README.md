@@ -1,83 +1,80 @@
-# FinResearch AI 🚀
+# Stalk the Stock — FinResearch AI 🚀
 
-**AI-powered financial research tool for Indian (NSE/BSE) and global markets.**
+**An advanced, AI-powered financial research platform for Indian (NSE/BSE) and global markets.**
 
-Search a stock → get key ratios with sector context → receive a plain-language AI explanation → compare stocks side-by-side → discover mutual funds.
+Stalk the Stock enables retail investors to look up real-time stock profiles, compare metrics side-by-side with visual peer-group benchmarks, analyze mutual funds, and read plain-English AI financial breakdowns. The application features a dynamic live-updating stock ticker, a custom Moneycontrol RSS news stream with automated sentiment mapping, and an interactive AI financial chat assistant.
 
 ---
 
 ## ✨ Features
 
-### Core Features
+### Core Capabilities
 | Feature | Description |
 |---------|-------------|
-| 📈 **Stock Research** | Full profile, price, 52-week range, fundamentals for NSE/BSE/Global stocks |
-| 🤖 **AI Explanation** | Groq LLaMA 3.3-70B generates beginner-friendly stock analysis (cached 24h) |
-| ⚖️ **Sector Benchmarks** | Visual comparison of P/E, ROCE, ROE, margins vs healthy sector ranges |
-| 🔄 **Stock Comparison** | Side-by-side comparison of up to 4 stocks with grouped bar charts |
-| 💰 **Mutual Funds** | Search and browse Indian mutual funds via mfapi.in |
-| 📖 **Glossary** | Beginner-friendly definitions for 10+ financial terms with inline tooltips |
-| 📋 **Watchlist** | Create and manage multiple watchlists with live price updates |
-| 🗺️ **Sector Overview** | Visual sector heat-map with benchmark ranges |
+| 📈 **Real-Time Stock Profiles** | Comprehensive profile data, live price ticks, 52-week high/low progress gauges, and key valuation ratios for NSE, BSE, and US/Global symbols. |
+| 🤖 **AI Stock Analysis** | Generates detailed, beginner-friendly financial breakdowns of a company's debt, profitability, and valuation using Groq LLaMA 3.3. |
+| ⚖️ **Dynamic Sector Performance** | Visualizes peer ROCE, ROE, P/E, and margins benchmarked against healthy sector target ranges. Computes average sector gains/losses live. |
+| 🔄 **Multi-Stock Comparisons** | Side-by-side comparison of up to 4 stocks with grouped bar charts and downloadable CSV exports. |
+| 📰 **Live RSS News Stream** | Scrapes and parses latest headlines from Moneycontrol RSS feed, mapping live positive, neutral, or negative sentiment. |
+| 💬 **AI Chat Assistant** | Floating widget powered by LLaMA 3.3 with conversational context history, support for fullscreen expansions, and history clearing. |
+| 📊 **Indian Mutual Funds** | Search, analyze, and browse 15+ curated classes of mutual funds via the free mfapi.in API. |
+| 📋 **Watchlist Hub** | Set up multiple custom watchlists with live price feeds. |
+| 📖 **Inline Glossary Tooltips** | Hover definitions for 10+ financial metrics (ROCE, P/E, Promotor Pledge, etc.). |
 
-### Extra Features
-| Feature | Description |
-|---------|-------------|
-| ⌨️ **Keyboard Shortcuts** | `/` or `Ctrl+K` to focus search, arrow keys for navigation |
-| 💾 **CSV Export** | Export stock comparisons as CSV |
-| 🦴 **Skeleton Loaders** | Polished loading states for all data-heavy screens |
-| 📱 **Responsive Design** | Fully responsive with mobile bottom navigation |
+### Reliability & Resilience Features
+*   **Upgraded Integration**: Upgraded to Yahoo Finance `yahoo-finance2` v4 with ESM imports and modular class initialization.
+*   **429 Too Many Requests Prevention**: Replaced all parallel fetches (`Promise.all`) with sequential loops.
+*   **Exponential Retry Backoff**: Automatic request retry with exponential backoff on transient HTTP errors (429, 503, non-JSON parses).
+*   **Concurrent Request Deduplication**: A lock-concurrency cache map merges duplicate backend requests targeting the same stock symbol at the same instant.
+*   **Finnhub Fallback Provider**: Automated, transparent failover from Yahoo Finance to Finnhub if Yahoo's services fail.
+*   **Optimized Cache TTL**: In-memory caching set to 1 minute for prices and 5 minutes for fundamentals to ensure near-live calculations while avoiding rate limits.
+*   **Strict Light-Theme Readability Overrides**: Applied theme-aware `html:not(.dark)` styling overrides for transparent borders, row dividers, input text visibility, and hovers in the light theme without touching the dark theme.
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Architecture & Data Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                         BROWSER                                  │
+│                         BROWSER (Vite Dev Server)               │
 │  ┌─────────────────────────────────────────────────────────┐    │
-│  │  React 18 + Vite + TypeScript + Tailwind CSS            │    │
+│  │  React 18 + TypeScript + Tailwind CSS                   │    │
 │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │    │
 │  │  │ HomePage │ │StockPage │ │ComparePg │ │FundsPage │  │    │
 │  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │    │
 │  │  ┌──────────────┐ ┌─────────────┐ ┌───────────────┐   │    │
 │  │  │ SectorsPage  │ │GlossaryPage │ │WatchlistPage  │   │    │
 │  │  └──────────────┘ └─────────────┘ └───────────────┘   │    │
-│  │  Components: Navbar, Sidebar, SearchBar, MetricCard,   │    │
-│  │  AIExplanation, SectorChart, GlossaryTooltip, ...      │    │
+│  │  Widgets: MarketTicker, AIAssistantFAB, SearchBar,      │    │
+│  │  AIExplanation, SectorChart, GlossaryTooltip           │    │
 │  └──────────────────────────────┬──────────────────────────┘    │
 └─────────────────────────────────┼───────────────────────────────┘
-                                  │ HTTP (Vite proxy → :3001)
+                                  │ HTTP (Vite Proxy → :3001)
 ┌─────────────────────────────────┼───────────────────────────────┐
-│                    NODE.JS BACKEND (:3001)                       │
+│                    NODE.JS EXPRESS BACKEND (:3001)               │
 │  ┌──────────────────────────────▼──────────────────────────┐    │
-│  │  Express + ESM  │  Helmet │  CORS │  Rate Limit │  Zod  │    │
+│  │  Express (ESM) │ Helmet │ CORS │ Rate Limiter │ Zod     │    │
 │  └─────────────────────────────────────────────────────────┘    │
-│  ┌───────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐      │
-│  │  /stock   │ │ /compare │ │ /explain │ │ /funds       │      │
-│  │  /search  │ │ /sectors │ │/glossary │ │ /watchlists  │      │
-│  └─────────────────────────────────────────────────────────┘    │
+│  ┌────────────────────────────────────────────────────────┐     │
+│  │  Controllers (Sequential Execution & Retry Backoff)     │     │
+│  │  - stockController.js (Live Quotes, Indices, News)     │     │
+│  │  - explainController.js (Groq LLM explanation)          │     │
+│  │  - watchlistController.js (Watchlist CRUD)              │     │
+│  └────────────────────────────────────────────────────────┘     │
 │  ┌────────────────────────────────────────────────────────┐     │
 │  │  Services Layer                                        │     │
-│  │  ┌────────────┐ ┌────────────┐ ┌────────────────────┐ │     │
-│  │  │  Yahoo     │ │  Groq AI   │ │  MFAPI.in          │ │     │
-│  │  │  Finance   │ │  LLaMA 3.3 │ │  Mutual Funds      │ │     │
-│  │  └────────────┘ └────────────┘ └────────────────────┘ │     │
-│  │  ┌────────────┐ ┌────────────┐                         │     │
-│  │  │  Sector    │ │  Cache     │                         │     │
-│  │  │  Service   │ │  Service   │                         │     │
-│  │  └────────────┘ └────────────┘                         │     │
+│  │  ┌──────────────────┐ ┌──────────────────┐ ┌─────────┐ │     │
+│  │  │ Yahoo Finance v4 │ │ Finnhub Fallback │ │ Groq AI │ │     │
+│  │  └──────────────────┘ └──────────────────┘ └─────────┘ │     │
+│  │  ┌──────────────────┐ ┌──────────────────┐             │     │
+│  │  │ Cache Service    │ │ Sector Service   │             │     │
+│  │  └──────────────────┘ └──────────────────┘             │     │
 │  └────────────────────────────────────────────────────────┘     │
 │  ┌────────────────────────────────────────────────────────┐     │
-│  │  SQLite (better-sqlite3) → data/finresearch.db         │     │
-│  │  companies │ financials │ prices │ sector_benchmarks   │     │
-│  │  glossary  │ mutual_funds │ explanations_cache         │     │
-│  │  watchlists                                            │     │
+│  │  SQLite Database (better-sqlite3)                      │     │
+│  │  Tables: watchlist, explanation_cache, glossary...     │     │
 │  └────────────────────────────────────────────────────────┘     │
 └─────────────────────────────────────────────────────────────────┘
-         │                        │                    │
-    yahoo-finance2            groq-sdk              axios → mfapi.in
-    (NSE/BSE/Global)       (LLaMA 3.3-70b)       (Indian MF data)
 ```
 
 ---
@@ -89,64 +86,40 @@ Stock/
 ├── backend/
 │   ├── src/
 │   │   ├── config/
-│   │   │   └── index.js          # App config from env vars
+│   │   │   └── index.js          # App port & configuration settings
 │   │   ├── db/
-│   │   │   └── schema.js         # SQLite init, tables, seed data
+│   │   │   └── schema.js         # SQLite Database Schema, seeds
 │   │   ├── routes/
-│   │   │   ├── index.js          # Route aggregator
-│   │   │   ├── stock.js          # Stock + explain routes
-│   │   │   ├── funds.js          # Mutual fund routes
-│   │   │   ├── sectors.js        # Sector routes
-│   │   │   ├── glossary.js       # Glossary routes
-│   │   │   └── watchlists.js     # Watchlist CRUD routes
+│   │   │   ├── stock.js          # Live stock, indices, explain, chat
+│   │   │   ├── funds.js          # Mutual fund lookup routes
+│   │   │   ├── sectors.js        # Sector performance details
+│   │   │   └── watchlists.js     # Watchlist management routes
 │   │   ├── services/
-│   │   │   ├── yahooFinanceService.js  # Yahoo Finance integration
-│   │   │   ├── mfapiService.js         # mfapi.in integration
-│   │   │   ├── groqService.js          # Groq AI integration
-│   │   │   ├── sectorService.js        # Sector benchmark logic
-│   │   │   └── cacheService.js         # In-memory + DB cache
+│   │   │   ├── yahooFinanceService.js  # Yahoo Finance v4 wrapper with retries & fallback
+│   │   │   ├── groqService.js          # Groq LLM chatbot & explanation service
+│   │   │   ├── cacheService.js         # TTL Caching configurations
+│   │   │   ├── sectorService.js        # Compute sector performance ratios
+│   │   │   └── mfapiService.js         # Indian Mutual Funds API crawler
 │   │   ├── controllers/
-│   │   │   ├── stockController.js
-│   │   │   ├── explainController.js
-│   │   │   ├── fundController.js
-│   │   │   ├── sectorController.js
-│   │   │   ├── glossaryController.js
-│   │   │   └── watchlistController.js
-│   │   ├── middleware/
-│   │   │   ├── errorHandler.js   # Global error handling
-│   │   │   └── validate.js       # Zod validation middleware
-│   │   ├── utils/
-│   │   │   ├── response.js       # Standard API response helpers
-│   │   │   └── format.js         # Number/currency formatters
+│   │   │   └── ...               # Route Controllers (Sequential Execution)
 │   │   └── index.js              # Express app entry point
 │   ├── package.json
 │   └── .env.example
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Layout/           # Navbar, Sidebar
-│   │   │   ├── Stock/            # StockHeader, MetricCard, SectorChart, AIExplanation
-│   │   │   ├── Search/           # SearchBar with autocomplete
-│   │   │   ├── Charts/           # MiniSparkline
-│   │   │   ├── Glossary/         # GlossaryTooltip
-│   │   │   └── UI/               # Badge, SkeletonLoader, EmptyState
+│   │   │   ├── Layout/           # Navbar, Sidebar, MarketTicker
+│   │   │   ├── Stock/            # StockHeader, MetricCard, SectorComparisonChart, AIExplanation
+│   │   │   ├── UI/               # AIAssistantFAB, Badge, SkeletonLoader, EmptyState
+│   │   │   └── Search/           # Autocomplete SearchBar
 │   │   ├── pages/
-│   │   │   ├── HomePage.tsx
-│   │   │   ├── StockPage.tsx
-│   │   │   ├── ComparePage.tsx
-│   │   │   ├── FundsPage.tsx
-│   │   │   ├── SectorsPage.tsx
-│   │   │   ├── GlossaryPage.tsx
-│   │   │   └── WatchlistPage.tsx
-│   │   ├── hooks/
-│   │   │   ├── useStock.ts
-│   │   │   └── useWatchlist.ts
+│   │   │   └── ...               # React Router page components
 │   │   ├── lib/
-│   │   │   └── api.ts            # Axios API client
+│   │   │   └── api.ts            # Frontend client API hooks (Axios)
 │   │   ├── types/
-│   │   │   └── index.ts          # TypeScript interfaces
-│   │   ├── App.tsx
-│   │   └── main.tsx
+│   │   │   └── index.ts          # Type safety interfaces
+│   │   ├── index.css             # Base & Utility styles + light theme overrides
+│   │   └── main.tsx              # React mounting root
 │   ├── tailwind.config.js
 │   ├── vite.config.ts
 │   └── tsconfig.json
@@ -158,165 +131,58 @@ Stock/
 
 ## 🔌 API Reference
 
-### Stock
+### Stock & Market Data
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/health` | Server health check |
-| `GET` | `/api/stock/:symbol` | Full stock profile + fundamentals + sector comparison |
-| `GET` | `/api/compare?symbols=TCS.NS,INFY.NS` | Compare multiple stocks (max 4) |
-| `GET` | `/api/search?q=tata` | Search stocks by name/symbol |
-| `POST` | `/api/explain` | Get/generate AI explanation `{ symbol, force_refresh? }` |
+| `GET` | `/api/health` | Service health status |
+| `GET` | `/api/stock/:symbol` | Full stock metrics, daily ratios, and sector comparison |
+| `GET` | `/api/compare?symbols=TCS.NS,INFY.NS` | Compare side-by-side up to 4 stocks |
+| `GET` | `/api/search?q=tata` | Autocomplete search for NSE/BSE/Global stocks |
+| `GET` | `/api/market-data` | Aggregates Nifty 50, Sensex, Fear/Greed, gainers/losers, trending, and news |
+| `POST` | `/api/explain` | Generate AI stock explanation `{ symbol, force_refresh? }` |
+| `POST` | `/api/chat` | AI chatbot text endpoint `{ message, history[] }` |
 
-### Mutual Funds
+### Mutual Funds & Watchlists
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/funds/top` | Curated list of top Indian funds |
-| `GET` | `/api/funds/search?q=hdfc` | Search mutual funds |
-| `GET` | `/api/funds/:code` | Fund details by scheme code |
-
-### Sectors & Glossary
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/sectors` | All sectors with benchmarks |
-| `GET` | `/api/sectors/:sector` | Detailed benchmarks for one sector |
-| `GET` | `/api/glossary` | All glossary terms |
-| `GET` | `/api/glossary/:term` | Single term definition |
-
-### Watchlists
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/watchlists` | List all watchlists |
+| `GET` | `/api/funds/top` | Get curated top performing mutual funds |
+| `GET` | `/api/funds/search?q=groww` | Search mutual funds |
+| `GET` | `/api/funds/:code` | Fund description and historical NAV |
+| `GET` | `/api/watchlists` | Get all watchlists |
 | `POST` | `/api/watchlists` | Create watchlist `{ name, symbols[] }` |
-| `PUT` | `/api/watchlists/:id` | Update watchlist |
 | `DELETE` | `/api/watchlists/:id` | Delete watchlist |
-| `GET` | `/api/watchlists/:id/stocks` | Get stock quotes for watchlist |
+| `GET` | `/api/watchlists/:id/stocks` | Get live stock quotes for watchlist items |
 
-### Response Format
-All endpoints return:
-```json
-{ "success": true, "data": { ... } }
-// or
-{ "success": false, "error": "message" }
-```
+---
+
+## 🧠 AI Chat & Explanation Specifications
+
+*   **Model**: `llama-3.3-70b-versatile` (Groq SDK)
+*   **Temperature**: `0.3` (factual, analytical constraints)
+*   **Prompt Strategy**: Factual groundings only. Generates explanations and answers conversational queries using historical context without hallucinations.
+*   **Cache Duration**: AI explanations cache in SQLite for 24 hours to reduce token cost.
 
 ---
 
 ## 🔑 Environment Variables
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GROQ_API_KEY` | ✅ Yes | — | Groq API key from console.groq.com |
-| `PORT` | No | `3001` | Backend server port |
-| `NODE_ENV` | No | `development` | `development` or `production` |
-| `FRONTEND_URL` | No | `http://localhost:5173` | Frontend URL for CORS |
+Create a `backend/.env` file with:
+```env
+# Required
+GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
----
+# Optional (Enables transparent failover fallback for Yahoo Finance)
+FINNHUB_API_KEY=fnh_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-## 🧠 AI Explanation Details
-
-- **Model**: `llama-3.3-70b-versatile` (via Groq)
-- **Temperature**: 0.3 (consistent, factual)
-- **Max tokens**: 350
-- **Cache TTL**: 24 hours (SQLite)
-- **Prompt strategy**: One-shot, grounded only in provided data (no hallucination)
-
-### System Prompt Used:
-> *"You are a friendly Indian stock market analyst speaking to a beginner. Use ONLY the JSON data and sector ranges given to you. Explain P/E and ROCE in one simple sentence each. State whether the valuation looks reasonable versus the sector. End with one clear takeaway. Maximum 160 words. Simple language, no invented numbers."*
-
----
-
-## 📊 Seeded Data
-
-### Sector Benchmarks
-| Sector | P/E | ROCE | ROE | EBITDA Margin |
-|--------|-----|------|-----|---------------|
-| IT Services | 20–35 | 25–45% | 20–40% | 20–35% |
-| Banking & NBFC | 10–25 | 8–18% | 12–20% | — |
-| FMCG | 35–65 | 30–60% | 25–50% | 15–25% |
-| Pharma | 20–40 | 15–30% | 12–25% | 18–30% |
-| Manufacturing | 15–30 | 12–25% | 10–20% | 10–20% |
-
-### Glossary Terms
-P/E Ratio, ROCE, ROE, EBITDA Margin, Promoter Pledge, Debt-to-Equity, NIM, NPA, Book Value, Dividend Yield
-
-### Mutual Funds
-15 real-pattern Indian funds across: Large Cap, Mid Cap, Small Cap, ELSS (Tax Saving), Flexi Cap, Debt categories
-
----
-
-## 🗺️ Supported Stock Exchanges
-
-| Exchange | Symbol Format | Example |
-|----------|--------------|---------|
-| NSE India | `SYMBOL.NS` | `TCS.NS`, `RELIANCE.NS` |
-| BSE India | `CODE.BO` | `500325.BO` |
-| US Markets | `SYMBOL` | `AAPL`, `GOOGL`, `MSFT` |
-| Others | Yahoo Finance standard | `0700.HK` |
-
----
-
-## 🔮 Future Roadmap
-
-### Short Term
-- [ ] PostgreSQL (Neon) migration for production
-- [ ] User authentication (Clerk or Auth.js)
-- [ ] Price history charts (1D/1W/1M/1Y) via Yahoo Finance
-- [ ] Real-time WebSocket price updates
-- [ ] PDF report export for stock analysis
-
-### Medium Term
-- [ ] News headlines integration (RSS or NewsAPI)
-- [ ] DCF valuation calculator
-- [ ] Insider trading alerts
-- [ ] Peer comparison (automatic same-sector peers)
-- [ ] Portfolio tracker with P&L calculations
-
-### Long Term
-- [ ] Screener with custom filters
-- [ ] Technical analysis overlays
-- [ ] Push notifications for watchlist price alerts
-- [ ] Mobile app (React Native)
-
----
-
-## 🚀 Moving to Production (Neon PostgreSQL)
-
-1. **Install pg**: `npm install pg`
-2. **Replace better-sqlite3** with the `pg` driver
-3. **Update schema.js**: Replace SQLite-specific syntax with PostgreSQL DDL
-4. **Set DATABASE_URL** in `.env`:
-   ```env
-   DATABASE_URL=postgresql://user:pass@ep-xxx.neon.tech/finresearch?sslmode=require
-   ```
-5. **Update queries**: SQLite uses `?` placeholders, PostgreSQL uses `$1, $2, ...`
-6. **Deploy backend**: Railway, Render, Fly.io, or Vercel serverless
-7. **Deploy frontend**: Vercel, Netlify, or Cloudflare Pages
-
----
-
-## 📦 Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend Framework | React 18 + Vite + TypeScript |
-| Styling | Tailwind CSS |
-| Charts | Recharts |
-| Animations | Framer Motion |
-| Icons | Lucide React |
-| Backend Framework | Express.js (ESM) |
-| Database | SQLite (better-sqlite3) |
-| AI | Groq SDK (LLaMA 3.3-70b) |
-| Market Data | yahoo-finance2 |
-| Fund Data | mfapi.in (free public API) |
-| Validation | Zod |
-| Security | Helmet + express-rate-limit |
+# Defaults
+PORT=3001
+NODE_ENV=development
+FRONTEND_URL=http://localhost:5173
+```
 
 ---
 
 ## 📄 License
+MIT
 
-MIT — Free to use, modify, and distribute.
-
----
-
-*Built with ❤️ for Indian retail investors. Always verify AI-generated insights with official sources before making investment decisions.*
+*Disclaimer: This tool is for research purposes. Always cross-reference financial metrics before making investment decisions.*

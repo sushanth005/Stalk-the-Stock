@@ -22,7 +22,7 @@ export default function SectorsPage() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Market Sectors</h1>
+        <h1 className="text-3xl font-bold text-tv-primary mb-2">Market Sectors</h1>
         <p className="text-tv-secondary">Understand industry benchmarks and standard ratio ranges.</p>
       </div>
 
@@ -47,13 +47,13 @@ export default function SectorsPage() {
 
           <div className="flex-1">
             <div className="card p-6">
-              <h2 className="text-xl font-bold text-white mb-6 border-b border-tv-border pb-4">{activeSector} Benchmarks</h2>
+              <h2 className="text-xl font-bold text-tv-primary mb-6 border-b border-tv-border pb-4">{activeSector} Benchmarks</h2>
               
               <div className="space-y-6">
                 {activeSectorData.map((benchmark, i) => (
                   <div key={i} className="bg-tv-bg/50 p-4 rounded-lg border border-tv-border">
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold text-white">{benchmark.key_ratio}</h4>
+                      <h4 className="font-semibold text-tv-primary">{benchmark.key_ratio}</h4>
                       <Badge variant="info">{benchmark.healthy_min} - {benchmark.healthy_max}</Badge>
                     </div>
                     <p className="text-sm text-tv-secondary mt-2">{benchmark.notes}</p>

@@ -4,9 +4,9 @@
 
 const store = new Map();
 
-export const PRICE_TTL = 60 * 60 * 1000;         // 1 hour
+export const PRICE_TTL = 1 * 60 * 1000;         // 1 minute (in-memory caching 1-5 min TTL)
 export const EXPLANATION_TTL = 24 * 60 * 60 * 1000; // 24 hours
-export const FUNDAMENTALS_TTL = 4 * 60 * 60 * 1000; // 4 hours
+export const FUNDAMENTALS_TTL = 5 * 60 * 1000; // 5 minutes (in-memory caching 1-5 min TTL)
 export const FUND_TTL = 30 * 60 * 1000;           // 30 minutes
 
 export const cacheService = {

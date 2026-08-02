@@ -52,7 +52,7 @@ export default function MetricCard({ label, value, min, max, status, unit, toolt
         </div>
       </div>
       
-      <div className={`text-3xl font-bold mb-4 tracking-tight ${status ? statusColors[status] : 'text-white'}`}>
+      <div className={`text-3xl font-bold mb-4 tracking-tight ${status ? statusColors[status] : 'text-tv-primary'}`}>
         {value === null || value === undefined ? (
           '-'
         ) : typeof value === 'number' ? (

@@ -131,3 +131,30 @@
   color: rgb(var(--color-tv-primary)) !important;
 }
 .recharts-tooltip-wrapper .recharts-tooltip-item { color: rgb(var(--color-tv-primary)) !important; }
+
+/* ── Light Theme Contrast Overrides ── */
+/* Overrides transparent white borders, backgrounds and hover states only when .dark is NOT active */
+html:not(.dark) .border-white\/5 {
+  border-color: rgba(57, 181, 73, 0.12) !important;
+}
+html:not(.dark) .border-white\/10 {
+  border-color: rgba(57, 181, 73, 0.20) !important;
+}
+html:not(.dark) .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(57, 181, 73, 0.12) !important;
+}
+html:not(.dark) .bg-white\/5 {
+  background-color: rgba(57, 181, 73, 0.05) !important;
+}
+html:not(.dark) .bg-white\/10 {
+  background-color: rgba(57, 181, 73, 0.09) !important;
+}
+html:not(.dark) .bg-black\/40 {
+  background-color: rgba(57, 181, 73, 0.07) !important;
+}
+html:not(.dark) .hover\:bg-white\/5:hover {
+  background-color: rgba(57, 181, 73, 0.08) !important;
+}
+html:not(.dark) .hover\:bg-white\/10:hover {
+  background-color: rgba(57, 181, 73, 0.14) !important;
+}

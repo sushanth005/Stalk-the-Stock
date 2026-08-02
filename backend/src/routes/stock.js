@@ -1,7 +1,7 @@
 import express from 'express';
 import { searchStocks } from '../services/yahooFinanceService.js';
 import { success, error } from '../utils/response.js';
-import { getStock, compareStocks, getHealth } from '../controllers/stockController.js';
+import { getStock, compareStocks, getHealth, getMarketData, chatWithAssistant } from '../controllers/stockController.js';
 import { explain } from '../controllers/explainController.js';
 
 const router = express.Router();
@@ -17,6 +17,12 @@ router.get('/compare', compareStocks);
 
 // AI Explanation (POST)
 router.post('/explain', explain);
+
+// Live market data
+router.get('/market-data', getMarketData);
+
+// AI Chat Assistant
+router.post('/chat', chatWithAssistant);
 
 // Search stocks (Yahoo Finance search)
 router.get('/search', async (req, res) => {

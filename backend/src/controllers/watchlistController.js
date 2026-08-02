@@ -91,12 +91,16 @@ export async function getWatchlistStocks(req, res) {
     const symbols = JSON.parse(watchlist.symbols || '[]');
     if (symbols.length === 0) return success(res, []);
 
-    const quotes = await Promise.all(
-      symbols.map(async (sym) => {
+    const quotes = [];
+    for (const sym of symbols) {
+      try {
         const quote = await getQuote(sym);
-        return quote ? { ...quote, symbol: sym } : { symbol: sym, error: 'Not found' };
-      })
-    );
+        quotes.push(quote ? { ...quote, symbol: sym } : { symbol: sym, error: 'Not found' });
+      } catch (err) {
+        console.error(`[WatchlistController] Error getting quote for ${sym}:`, err.message);
+        quotes.push({ symbol: sym, error: err.message || 'Failed to fetch' });
+      }
+    }
 
     return success(res, quotes);
   } catch (err) {

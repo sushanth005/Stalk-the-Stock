@@ -35,16 +35,14 @@ export async function explain(req, res) {
       }
     }
 
-    // Fetch stock data
-    const [quote, profile, summary] = await Promise.all([
-      getQuote(symbol),
-      getProfile(symbol),
-      getSummary(symbol),
-    ]);
-
+    // Fetch stock data sequentially
+    const quote = await getQuote(symbol);
     if (!quote) {
       return error(res, `Stock "${symbol}" not found`, 404);
     }
+
+    const profile = await getProfile(symbol);
+    const summary = await getSummary(symbol);
 
     // Get sector benchmarks for context
     const sector = profile?.sector || null;
@@ -72,6 +70,7 @@ export async function explain(req, res) {
     });
   } catch (err) {
     console.error('[ExplainController] error:', err);
-    return error(res, err.message || 'Failed to generate explanation');
+    const status = err.statusCode || 500;
+    return error(res, err.message || 'Failed to generate explanation', status);
   }
 }

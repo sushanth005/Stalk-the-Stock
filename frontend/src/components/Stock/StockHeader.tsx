@@ -19,7 +19,7 @@ export default function StockHeader({ stock }: StockHeaderProps) {
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 relative z-10">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight">{stock.name}</h1>
+            <h1 className="text-2xl md:text-4xl font-extrabold text-tv-primary tracking-tight">{stock.name}</h1>
             <Badge variant="default" className="text-sm bg-accent-blue/10 text-accent-light border-accent-blue/20">{stock.symbol}</Badge>
             <Badge variant="info" className="text-xs uppercase">{stock.exchange}</Badge>
           </div>
@@ -42,7 +42,7 @@ export default function StockHeader({ stock }: StockHeaderProps) {
 
       <div className="flex flex-col md:flex-row md:items-end gap-8 mt-6 relative z-10">
         <div>
-          <div className="text-5xl font-black text-white mb-2 tracking-tighter flex items-baseline">
+          <div className="text-5xl font-black text-tv-primary mb-2 tracking-tighter flex items-baseline">
             <span className="text-2xl mr-1 text-tv-secondary">₹</span>
             <CountUp end={stock.price} decimals={2} duration={1} separator="," />
           </div>
@@ -74,13 +74,13 @@ export default function StockHeader({ stock }: StockHeaderProps) {
         <div className="flex gap-8 ml-auto">
           <div>
             <div className="text-xs text-tv-secondary font-semibold mb-1 uppercase tracking-wider">Volume</div>
-            <div className="font-bold text-lg text-white">
+            <div className="font-bold text-lg text-tv-primary">
               <CountUp end={stock.volume / 1000000} decimals={2} duration={1.5} suffix="M" />
             </div>
           </div>
           <div>
             <div className="text-xs text-tv-secondary font-semibold mb-1 uppercase tracking-wider">Market Cap</div>
-            <div className="font-bold text-lg text-white">
+            <div className="font-bold text-lg text-tv-primary">
               <span className="text-sm text-tv-secondary mr-0.5">₹</span>
               <CountUp end={stock.market_cap / 10000000} decimals={2} duration={1.5} suffix="Cr" separator="," />
             </div>

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { TrendingUp, BarChart2, BookOpen, Layers, Activity, ArrowUpRight, ArrowDownRight, Newspaper, AlertCircle, Clock } from 'lucide-react';
 import SearchBar from '../components/Search/SearchBar';
 import CountUp from 'react-countup';
+import { getMarketData } from '../lib/api';
 
 // Mock Data
 const popularCards = [
@@ -30,6 +31,58 @@ const mockNews = [
 
 export default function HomePage() {
   const [fearGreed, setFearGreed] = useState(68); // 0-100
+  const [marketOpen, setMarketOpen] = useState(false);
+  const [marketData, setMarketData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Indian market status logic
+  useEffect(() => {
+    const checkMarketStatus = () => {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        hour12: false,
+        weekday: 'short',
+        hour: 'numeric',
+        minute: 'numeric'
+      });
+      const parts = formatter.formatToParts(now);
+      const day = parts.find(p => p.type === 'weekday')?.value || '';
+      const hourStr = parts.find(p => p.type === 'hour')?.value || '0';
+      const minStr = parts.find(p => p.type === 'minute')?.value || '0';
+      const hour = parseInt(hourStr, 10);
+      const minute = parseInt(minStr, 10);
+      
+      const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(day);
+      const minutesSinceMidnight = hour * 60 + minute;
+      const startMinutes = 9 * 60 + 15; // 9:15 AM
+      const endMinutes = 15 * 60 + 30; // 3:30 PM
+      
+      setMarketOpen(isWeekday && minutesSinceMidnight >= startMinutes && minutesSinceMidnight <= endMinutes);
+    };
+
+    checkMarketStatus();
+    const interval = setInterval(checkMarketStatus, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Fetch live market data logic
+  useEffect(() => {
+    const fetchLiveMarketData = async () => {
+      try {
+        const data = await getMarketData();
+        setMarketData(data);
+      } catch (err) {
+        console.error('Failed to fetch live market data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchLiveMarketData();
+    const interval = setInterval(fetchLiveMarketData, 20000); // refresh every 20s
+    return () => clearInterval(interval);
+  }, []);
 
   // Container variants for staggered children
   const containerVariants = {
@@ -69,18 +122,11 @@ export default function HomePage() {
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-10 -left-12 glass-panel px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-bold text-tv-primary shadow-lg hidden md:flex"
         >
-          <div className="w-2.5 h-2.5 rounded-full bg-accent-green animate-pulse" />
-          Market Open
+          <div className={`w-2.5 h-2.5 rounded-full ${marketOpen ? 'bg-accent-green animate-pulse' : 'bg-gray-400'}`} />
+          {marketOpen ? 'Market Open' : 'Market Closed'}
         </motion.div>
         
-        <motion.div 
-          animate={{ y: [10, -10, 10] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-20 -right-8 glass-panel px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-bold text-tv-primary shadow-lg hidden md:flex"
-        >
-          <Activity className="w-4 h-4 text-accent-green" />
-          AI Confidence: 94%
-        </motion.div>
+
 
         <motion.h1 
           initial={{ opacity: 0, y: 30, scale: 0.95 }}
@@ -88,7 +134,7 @@ export default function HomePage() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-6xl md:text-8xl font-black text-tv-primary tracking-tight leading-[1.1]"
         >
-          AI-Powered
+          Stalk the Stock
         </motion.h1>
         
         <motion.p 
@@ -97,7 +143,7 @@ export default function HomePage() {
           transition={{ delay: 0.2, duration: 0.8 }}
           className="text-xl md:text-2xl text-tv-secondary font-medium max-w-3xl leading-relaxed"
         >
-          Institutional-grade analytics for <span className="text-accent-green font-bold">Indian markets</span>, simplified by <span className="text-accent-green font-bold">artificial intelligence</span>.
+          Your AI-powered eye on the <span className="text-accent-green font-bold">Indian markets</span>.
         </motion.p>
         
         <motion.div 
@@ -126,11 +172,11 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <OverviewCard 
             title="Total Market Cap" 
-            value={3.4} 
+            value={parseFloat((390 * (1 + (marketData?.nifty?.change ?? 1.2) / 100)).toFixed(1))} 
             prefix="₹" 
             suffix=" Trillion" 
-            trend="up" 
-            change={1.2} 
+            trend={(marketData?.nifty?.change ?? 1.2) >= 0 ? 'up' : 'down'} 
+            change={parseFloat((marketData?.nifty?.change ?? 1.2).toFixed(2))} 
           />
           <div className="card p-5 group flex flex-col justify-between relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -139,27 +185,27 @@ export default function HomePage() {
             <span className="text-sm text-tv-secondary font-medium tracking-wide">Fear & Greed Index</span>
             <div className="mt-4 flex items-end justify-between">
               <div className="text-4xl font-black text-tv-primary">
-                <CountUp end={fearGreed} duration={2} />
+                <CountUp end={marketData?.fearGreed ?? 68} duration={2} />
               </div>
-              <span className={`text-sm font-bold px-2 py-1 rounded border ${fearGreed > 60 ? 'bg-positive/10 text-positive border-positive/20' : 'bg-negative/10 text-negative border-negative/20'}`}>
-                {fearGreed > 60 ? 'Greed' : 'Fear'}
+              <span className={`text-sm font-bold px-2 py-1 rounded border ${(marketData?.fearGreed ?? 68) > 60 ? 'bg-positive/10 text-positive border-positive/20' : 'bg-negative/10 text-negative border-negative/20'}`}>
+                {(marketData?.fearGreed ?? 68) > 60 ? 'Greed' : 'Fear'}
               </span>
             </div>
           </div>
           <OverviewCard 
             title="Top Gainer (NIFTY)" 
-            value={12.4} 
+            value={marketData?.topGainer?.change ?? 12.4} 
             suffix="%" 
             trend="up" 
-            subtitle="TATAMOTORS" 
+            subtitle={marketData?.topGainer?.symbol ?? 'TATAMOTORS'} 
             highlight="good"
           />
           <OverviewCard 
             title="Top Loser (NIFTY)" 
-            value={5.2} 
+            value={marketData?.topLoser?.change ?? 5.2} 
             suffix="%" 
             trend="down" 
-            subtitle="WIPRO" 
+            subtitle={marketData?.topLoser?.symbol ?? 'WIPRO'} 
             highlight="bad"
           />
         </div>
@@ -179,7 +225,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {popularCards.map((stock) => (
+          {(marketData?.trending || popularCards).map((stock) => (
             <motion.div key={stock.symbol} variants={itemVariants}>
               <Link to={`/stock/${stock.symbol}`} className="block card p-5 group relative overflow-hidden h-full">
                 {/* Glow effect on hover */}
@@ -227,7 +273,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {mockSectors.map((sector, i) => (
+            {(marketData?.sectors || mockSectors).map((sector, i) => (
               <motion.div key={i} variants={itemVariants} className="card p-4 flex items-center justify-between group cursor-pointer hover:bg-white/5">
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-lg ${sector.trend === 'up' ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative'}`}>
@@ -261,7 +307,7 @@ export default function HomePage() {
             {/* Auto-scrolling container mock (using simple CSS animation or just static with hover for this demo) */}
             <div className="absolute inset-0 p-1 overflow-y-auto hidden-scrollbar">
               <div className="space-y-2 pt-4 pb-4">
-                {mockNews.map((news) => (
+                {(marketData?.news || mockNews).map((news) => (
                   <div key={news.id} className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-semibold text-accent-light bg-accent-green/10 px-2 py-0.5 rounded uppercase tracking-wider">{news.source}</span>
@@ -282,7 +328,7 @@ export default function HomePage() {
                   </div>
                 ))}
                 {/* Duplicate for scrolling effect mock */}
-                 {mockNews.map((news) => (
+                 {(marketData?.news || mockNews).map((news) => (
                   <div key={news.id + 'dup'} className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-semibold text-accent-light bg-accent-green/10 px-2 py-0.5 rounded uppercase tracking-wider">{news.source}</span>

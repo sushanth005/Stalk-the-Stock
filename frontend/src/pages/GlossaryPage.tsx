@@ -25,7 +25,7 @@ export default function GlossaryPage() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-tv-panel border border-tv-border mb-4">
           <BookOpen className="w-8 h-8 text-accent-blue" />
         </div>
-        <h1 className="text-3xl font-bold text-white mb-2">Financial Glossary</h1>
+        <h1 className="text-3xl font-bold text-tv-primary mb-2">Financial Glossary</h1>
         <p className="text-tv-secondary max-w-lg mx-auto">
           Understand complex financial jargon with plain-English AI explanations and practical examples.
         </p>
@@ -38,7 +38,7 @@ export default function GlossaryPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search for a term (e.g., P/E Ratio, EBITDA)..."
-          className="w-full bg-tv-panel border border-tv-border rounded-xl py-4 pl-12 pr-4 text-white focus:border-accent-blue outline-none transition-colors shadow-panel"
+          className="w-full bg-tv-panel border border-tv-border rounded-xl py-4 pl-12 pr-4 text-tv-primary focus:border-accent-blue outline-none transition-colors shadow-panel"
         />
       </div>
 
@@ -56,7 +56,7 @@ export default function GlossaryPage() {
                 onClick={() => setExpandedTerm(expandedTerm === term.term ? null : term.term)}
                 className="w-full text-left p-5 flex justify-between items-center hover:bg-tv-bg/50 transition-colors"
               >
-                <span className="font-semibold text-lg text-white">{term.term}</span>
+                <span className="font-semibold text-lg text-tv-primary">{term.term}</span>
                 <span className="text-accent-blue text-sm">{expandedTerm === term.term ? 'Hide' : 'Expand'}</span>
               </button>
               

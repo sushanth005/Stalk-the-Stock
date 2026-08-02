@@ -79,12 +79,12 @@ export default function StockPage() {
           <div className="space-y-8">
             <div className="card p-6 md:p-8 bg-tv-panel/40 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-accent-blue/5 rounded-full blur-[80px] pointer-events-none" />
-              <h3 className="text-lg font-bold text-white mb-3 tracking-tight">About {stock.name}</h3>
+              <h3 className="text-lg font-bold text-tv-primary mb-3 tracking-tight">About {stock.name}</h3>
               <p className="text-tv-primary/90 text-sm md:text-base leading-relaxed">{stock.description}</p>
             </div>
             
             <div>
-              <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-tv-primary mb-6 flex items-center gap-2">
                 Key Metrics
                 <span className="w-2 h-2 rounded-full bg-accent-blue shadow-glow"></span>
               </h3>
@@ -123,7 +123,7 @@ export default function StockPage() {
                       key={i} 
                       className="hover:bg-white/5 transition-colors group"
                     >
-                      <td className="px-6 py-5 font-semibold text-white group-hover:text-accent-light transition-colors">{item.label}</td>
+                      <td className="px-6 py-5 font-semibold text-tv-primary group-hover:text-accent-light transition-colors">{item.label}</td>
                       <td className="px-6 py-5 text-tv-primary font-medium">{item.value?.toFixed(2) || '-'}</td>
                       <td className="px-6 py-5 text-tv-secondary font-mono text-xs">{item.min} - {item.max}</td>
                       <td className="px-6 py-5">

@@ -27,9 +27,9 @@ export const compareStocks = async (symbols: string[]): Promise<Stock[]> => {
 };
 
 export const explainStock = async (symbol: string, forceRefresh = false): Promise<string> => {
-  const res = await api.post<ApiResponse<string>>(`/explain`, { symbol, force_refresh: forceRefresh });
+  const res = await api.post<ApiResponse<any>>(`/explain`, { symbol, force_refresh: forceRefresh });
   if (!res.data.success) throw new Error(res.data.error);
-  return res.data.data;
+  return res.data.data.explanation;
 };
 
 export const searchFunds = async (query: string): Promise<MutualFund[]> => {
@@ -94,4 +94,16 @@ export const searchStocks = async (query: string): Promise<any[]> => {
   const res = await api.get<ApiResponse<any[]>>(`/search?q=${encodeURIComponent(query)}`);
   if (!res.data.success) throw new Error(res.data.error);
   return res.data.data;
+};
+
+export const getMarketData = async (): Promise<any> => {
+  const res = await api.get<ApiResponse<any>>('/market-data');
+  if (!res.data.success) throw new Error(res.data.error);
+  return res.data.data;
+};
+
+export const sendChatMessage = async (message: string, history: any[]): Promise<string> => {
+  const res = await api.post<ApiResponse<{ response: string }>>('/chat', { message, history });
+  if (!res.data.success) throw new Error(res.data.error);
+  return res.data.data.response;
 };

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { getQuote, getProfile, getSummary } from '../services/yahooFinanceService.js';
 import { compareToSector } from '../services/sectorService.js';
 import { success, error } from '../utils/response.js';
+import { getChatResponse } from '../services/groqService.js';
+import axios from 'axios';
 
 const symbolSchema = z.string().min(1).max(20).regex(/^[A-Z0-9.^-]+$/i);
 const symbolsQuerySchema = z.string().min(1);
@@ -14,15 +16,13 @@ export async function getStock(req, res) {
 
     const symbol = parsed.data;
 
-    const [quote, profile, summary] = await Promise.all([
-      getQuote(symbol),
-      getProfile(symbol),
-      getSummary(symbol),
-    ]);
-
+    const quote = await getQuote(symbol);
     if (!quote) {
       return error(res, `Stock "${symbol}" not found. Try adding .NS for NSE or .BO for BSE (e.g., TCS.NS)`, 404);
     }
+
+    const profile = await getProfile(symbol);
+    const summary = await getSummary(symbol);
 
     const stockData = {
       symbol,
@@ -67,7 +67,8 @@ export async function getStock(req, res) {
     });
   } catch (err) {
     console.error('[StockController] getStock error:', err);
-    return error(res, err.message || 'Failed to fetch stock data');
+    const status = err.statusCode || 500;
+    return error(res, err.message || 'Failed to fetch stock data', status);
   }
 }
 
@@ -86,37 +87,39 @@ export async function compareStocks(req, res) {
       return error(res, 'Provide at least 2 symbols to compare', 400);
     }
 
-    const results = await Promise.all(
-      symbolsList.map(async (sym) => {
-        try {
-          const [quote, profile, summary] = await Promise.all([
-            getQuote(sym),
-            getProfile(sym),
-            getSummary(sym),
-          ]);
-          if (!quote) return { symbol: sym, error: 'Not found' };
-
-          const sectorComparison = profile?.sector && summary
-            ? compareToSector(sym, summary, profile.sector)
-            : [];
-
-          return {
-            symbol: sym,
-            name: quote.name,
-            price: quote.price,
-            change_pct: quote.change_pct,
-            market_cap: quote.market_cap,
-            exchange: quote.exchange,
-            sector: profile?.sector || null,
-            industry: profile?.industry || null,
-            ...(summary || {}),
-            sector_comparison: sectorComparison,
-          };
-        } catch {
-          return { symbol: sym, error: 'Failed to fetch' };
+    const results = [];
+    for (const sym of symbolsList) {
+      try {
+        const quote = await getQuote(sym);
+        if (!quote) {
+          results.push({ symbol: sym, error: 'Not found' });
+          continue;
         }
-      })
-    );
+
+        const profile = await getProfile(sym);
+        const summary = await getSummary(sym);
+
+        const sectorComparison = profile?.sector && summary
+          ? compareToSector(sym, summary, profile.sector)
+          : [];
+
+        results.push({
+          symbol: sym,
+          name: quote.name,
+          price: quote.price,
+          change_pct: quote.change_pct,
+          market_cap: quote.market_cap,
+          exchange: quote.exchange,
+          sector: profile?.sector || null,
+          industry: profile?.industry || null,
+          ...(summary || {}),
+          sector_comparison: sectorComparison,
+        });
+      } catch (err) {
+        console.error(`[StockController] compareStocks error for ${sym}:`, err);
+        results.push({ symbol: sym, error: err.message || 'Failed to fetch' });
+      }
+    }
 
     return success(res, results);
   } catch (err) {
@@ -132,4 +135,179 @@ export function getHealth(req, res) {
     timestamp: new Date().toISOString(),
     version: '1.0.0',
   });
+}
+
+async function fetchMoneycontrolNews() {
+  try {
+    const res = await axios.get('https://www.moneycontrol.com/rss/latestnews.xml', {
+      timeout: 10000,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+      }
+    });
+    
+    const xml = res.data;
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    let match;
+    
+    while ((match = itemRegex.exec(xml)) !== null && items.length < 6) {
+      const itemContent = match[1];
+      
+      const titleMatch = itemContent.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/) || itemContent.match(/<title>([\s\S]*?)<\/title>/);
+      const linkMatch = itemContent.match(/<link>([\s\S]*?)<\/link>/);
+      const pubDateMatch = itemContent.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+      const sourceMatch = itemContent.match(/<source>([\s\S]*?)<\/source>/);
+      
+      if (titleMatch) {
+        let title = titleMatch[1].trim();
+        title = title.replace(/^<!\[CDATA\[|\]\]>$/g, '');
+        
+        let pubDateStr = pubDateMatch ? pubDateMatch[1].trim() : 'Just now';
+        let timeAgo = 'Recent';
+        try {
+          const date = new Date(pubDateStr);
+          const diffMs = Date.now() - date.getTime();
+          const diffMin = Math.floor(diffMs / 60000);
+          if (diffMin < 60) {
+            timeAgo = `${diffMin}m ago`;
+          } else {
+            const diffHr = Math.floor(diffMin / 60);
+            timeAgo = `${diffHr}h ago`;
+          }
+        } catch {
+          timeAgo = 'Recently';
+        }
+        
+        items.push({
+          id: items.length + 1,
+          title: title,
+          link: linkMatch ? linkMatch[1].trim() : '#',
+          source: sourceMatch ? sourceMatch[1].trim() : 'Moneycontrol',
+          time: timeAgo,
+          sentiment: title.match(/gain|jump|rise|up|profit|buy|bull/i) ? 'positive' :
+                     title.match(/drop|fall|down|loss|sell|bear/i) ? 'negative' : 'neutral'
+        });
+      }
+    }
+    
+    if (items.length > 0) return items;
+  } catch (err) {
+    console.error('[MarketData] Moneycontrol RSS error:', err.message);
+  }
+  
+  return [
+    { id: 1, title: 'RBI maintains status quo on repo rate, signals prolonged pause', source: 'Moneycontrol', time: '2h ago', sentiment: 'neutral' },
+    { id: 2, title: 'IT sector Q3 earnings beat expectations led by large deal wins', source: 'Moneycontrol', time: '4h ago', sentiment: 'positive' },
+    { id: 3, title: 'Auto sales show signs of rural recovery in December', source: 'Moneycontrol', time: '5h ago', sentiment: 'positive' },
+    { id: 4, title: 'Global inflation concerns weigh on emerging markets', source: 'Moneycontrol', time: '8h ago', sentiment: 'negative' },
+  ];
+}
+
+export async function getMarketData(req, res) {
+  try {
+    // 1. Live Indices
+    const nifty = await getQuote('^NSEI');
+    const sensex = await getQuote('^BSESN');
+    
+    // 2. Fetch tracking stocks sequentially (using cache, so very fast on hits)
+    const symbols = ['TCS.NS', 'RELIANCE.NS', 'HDFCBANK.NS', 'INFY.NS', 'ICICIBANK.NS', 'SBIN.NS', 'BHARTIARTL.NS'];
+    const quotes = [];
+    for (const sym of symbols) {
+      try {
+        const q = await getQuote(sym);
+        if (q) quotes.push(q);
+      } catch (err) {
+        console.error(`[MarketData] Error getting quote for ${sym}:`, err.message);
+      }
+    }
+    
+    // 3. Trending Stocks (first 4 quotes)
+    const trending = quotes.slice(0, 4).map(q => ({
+      symbol: q.symbol,
+      name: q.name,
+      price: q.price || 0,
+      change: q.change_pct != null ? parseFloat(q.change_pct.toFixed(2)) : 0,
+      volume: q.volume ? (q.volume > 1000000 ? `${(q.volume / 1000000).toFixed(1)}M` : `${(q.volume / 1000).toFixed(1)}K`) : 'N/A'
+    }));
+    
+    // 4. Top Gainer & Loser
+    let topGainer = { symbol: 'N/A', name: 'N/A', change: 0 };
+    let topLoser = { symbol: 'N/A', name: 'N/A', change: 0 };
+    
+    if (quotes.length > 0) {
+      const sorted = [...quotes].sort((a, b) => (b.change_pct ?? 0) - (a.change_pct ?? 0));
+      const gainer = sorted[0];
+      const loser = sorted[sorted.length - 1];
+      
+      if (gainer) {
+        topGainer = {
+          symbol: gainer.symbol.split('.')[0],
+          name: gainer.name,
+          change: gainer.change_pct != null ? parseFloat(gainer.change_pct.toFixed(2)) : 0
+        };
+      }
+      if (loser) {
+        topLoser = {
+          symbol: loser.symbol.split('.')[0],
+          name: loser.name,
+          change: loser.change_pct != null ? parseFloat(loser.change_pct.toFixed(2)) : 0
+        };
+      }
+    }
+    
+    // 5. Fear & Greed Index
+    const niftyChange = nifty?.change_pct ?? 0;
+    const fearGreed = Math.min(Math.max(Math.round(55 + niftyChange * 10), 10), 90);
+    
+    // 6. Sector Performance
+    const getAvgSectorChange = (syms) => {
+      const filtered = quotes.filter(q => syms.includes(q.symbol));
+      if (filtered.length === 0) return 0;
+      const sum = filtered.reduce((acc, curr) => acc + (curr.change_pct ?? 0), 0);
+      return parseFloat((sum / filtered.length).toFixed(2));
+    };
+    
+    const sectors = [
+      { name: 'IT Services', change: getAvgSectorChange(['TCS.NS', 'INFY.NS']) },
+      { name: 'Banking', change: getAvgSectorChange(['HDFCBANK.NS', 'ICICIBANK.NS', 'SBIN.NS']) },
+      { name: 'Energy', change: getAvgSectorChange(['RELIANCE.NS']) },
+      { name: 'Telecom', change: getAvgSectorChange(['BHARTIARTL.NS']) }
+    ].map(sec => ({
+      ...sec,
+      trend: sec.change >= 0 ? 'up' : 'down'
+    }));
+    
+    // 7. Moneycontrol RSS News
+    const news = await fetchMoneycontrolNews();
+    
+    return success(res, {
+      nifty: nifty ? { price: nifty.price, change: nifty.change_pct } : null,
+      sensex: sensex ? { price: sensex.price, change: sensex.change_pct } : null,
+      fearGreed,
+      topGainer,
+      topLoser,
+      trending,
+      sectors,
+      news
+    });
+  } catch (err) {
+    console.error('[StockController] getMarketData error:', err);
+    return error(res, 'Failed to fetch market data');
+  }
+}
+
+export async function chatWithAssistant(req, res) {
+  try {
+    const { message, history } = req.body;
+    if (!message) {
+      return error(res, 'Message is required', 400);
+    }
+    
+    const response = await getChatResponse(message, history || []);
+    return success(res, { response });
+  } catch (err) {
+    console.error('[StockController] chatWithAssistant error:', err);
+    return error(res, err.message || 'Failed to chat with AI');
+  }
 }

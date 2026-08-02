@@ -115,3 +115,41 @@ In 180 words or less: which stock looks more attractive and why? Focus on P/E an
     return `Comparison unavailable: ${err.message}`;
   }
 }
+
+/**
+ * Generate a chat response for the AI assistant chatbot
+ */
+export async function getChatResponse(message, history = []) {
+  const client = getClient();
+  
+  const systemPrompt = `You are a helpful, professional, and friendly AI financial assistant for "Stalk the Stock", an Indian stock market analysis platform. 
+Your goal is to answer the user's questions about the Indian stock market (NSE/BSE), stocks, personal finance, investing strategies, and technical concepts (like PE ratio, ROCE, debt/equity, etc.).
+Keep your explanations simple, educational, and easy to understand for beginners.
+Avoid giving direct, regulated financial advice or stock tips (e.g. don't say "Buy TCS now"). Instead, provide balanced analysis and factors to consider.
+Response format: Markdown formatting. Use lists and bold text where helpful. Keep response concise (under 250 words).`;
+
+  const messages = [
+    { role: 'system', content: systemPrompt }
+  ];
+  
+  // Add history (limit to last 10 messages for context)
+  const relevantHistory = history.slice(-10);
+  for (const msg of relevantHistory) {
+    messages.push({
+      role: msg.sender === 'user' ? 'user' : 'assistant',
+      content: msg.text
+    });
+  }
+  
+  // Add current message
+  messages.push({ role: 'user', content: message });
+  
+  const response = await client.chat.completions.create({
+    model: 'llama-3.3-70b-versatile',
+    temperature: 0.7,
+    max_tokens: 500,
+    messages
+  });
+  
+  return response.choices[0]?.message?.content?.trim() || 'I am sorry, I am unable to answer that right now.';
+}

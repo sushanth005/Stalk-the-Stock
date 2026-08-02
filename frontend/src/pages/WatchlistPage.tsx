@@ -28,7 +28,7 @@ export default function WatchlistPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-6">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Watchlists</h1>
+          <h1 className="text-3xl font-bold text-tv-primary mb-2">Watchlists</h1>
           <p className="text-tv-secondary">Track your favorite stocks and analyze their performance.</p>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function WatchlistPage() {
           {watchlists.map(list => (
             <div key={list.id} className="card flex flex-col hover:border-tv-secondary transition-colors group">
               <div className="p-5 border-b border-tv-border flex justify-between items-center">
-                <h3 className="font-bold text-lg text-white">{list.name}</h3>
+                <h3 className="font-bold text-lg text-tv-primary">{list.name}</h3>
                 <button 
                   onClick={() => deleteWatchlist(list.id)}
                   className="text-tv-secondary hover:text-negative opacity-0 group-hover:opacity-100 transition-opacity"

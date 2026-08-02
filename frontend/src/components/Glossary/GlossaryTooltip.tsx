@@ -48,7 +48,7 @@ export default function GlossaryTooltip({ term, children }: GlossaryTooltipProps
             transition={{ duration: 0.15 }}
             className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-tv-panel/95 backdrop-blur border border-tv-border shadow-xl rounded-lg pointer-events-none"
           >
-            <h4 className="font-bold text-white text-sm mb-1">{termData.term}</h4>
+            <h4 className="font-bold text-tv-primary text-sm mb-1">{termData.term}</h4>
             <p className="text-xs text-tv-primary mb-2 line-clamp-3">{termData.short_explanation}</p>
             <div className="text-[10px] text-accent-blue font-medium flex items-center justify-end">
               Press to view full glossary

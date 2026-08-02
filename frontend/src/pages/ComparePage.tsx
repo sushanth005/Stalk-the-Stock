@@ -45,7 +45,7 @@ export default function ComparePage() {
     >
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6 relative z-20">
         <div>
-          <h1 className="text-3xl font-extrabold text-white mb-2 tracking-tight">Compare Stocks</h1>
+          <h1 className="text-3xl font-extrabold text-tv-primary mb-2 tracking-tight">Compare Stocks</h1>
           <p className="text-tv-secondary text-sm">Add up to 4 stocks to compare metrics side-by-side with AI analysis.</p>
         </div>
         <div className="w-full md:w-96 relative">
@@ -78,7 +78,7 @@ export default function ComparePage() {
                       <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                       <div className="flex justify-between items-start relative z-10">
                         <div>
-                          <div className="text-xl font-bold text-white tracking-tight">{stock.symbol.split('.')[0]}</div>
+                          <div className="text-xl font-bold text-tv-primary tracking-tight">{stock.symbol.split('.')[0]}</div>
                           <div className="text-xs text-tv-secondary font-medium truncate max-w-[150px] mt-1">{stock.name}</div>
                         </div>
                         <button 
@@ -103,7 +103,7 @@ export default function ComparePage() {
                   >
                     <td className="p-6 text-sm font-semibold text-tv-primary group-hover:text-accent-light transition-colors">{metric.label}</td>
                     {stocks.map(stock => (
-                      <td key={stock.symbol} className="p-6 text-sm font-medium text-white">
+                      <td key={stock.symbol} className="p-6 text-sm font-medium text-tv-primary">
                         {metric.key === 'market_cap' 
                           ? (stock[metric.key as keyof Stock] as number / 10000000).toFixed(2)
                           : (stock[metric.key as keyof Stock] as number)?.toFixed(2) || '-'}

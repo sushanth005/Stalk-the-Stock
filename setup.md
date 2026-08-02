@@ -1,211 +1,165 @@
-# FinResearch AI — Local Setup Guide
+# Stalk the Stock — Local Setup & Operations Guide
 
-## Prerequisites
-- **Node.js** v18+ (LTS recommended) — [nodejs.org](https://nodejs.org)
-- **npm** v9+
-- **Groq API Key** — free at [console.groq.com](https://console.groq.com)
+This guide describes how to configure, run, test, and troubleshoot the Stalk the Stock project locally on Windows, macOS, or Linux.
 
 ---
 
-## Step 1 — Clone / Extract the Project
-```bash
-# If you received a zip, extract it. Structure should look like:
-# Stock/
-#   ├── backend/
-#   ├── frontend/
-#   ├── setup.md
-#   └── README.md
-```
+## 📋 Prerequisites
+*   **Node.js** v18+ (LTS recommended)
+*   **npm** v9+
+*   **Groq API Key**: Get a free key at [console.groq.com](https://console.groq.com)
+*   *Optional*: **Finnhub API Key** (for automatic fallback provider) from [finnhub.io](https://finnhub.io)
 
 ---
 
-## Step 2 — Configure Environment Variables (Backend)
+## 🛠️ Step-by-Step Installation
+
+### Step 1: Configure Environment Variables (Backend)
+Navigate to the `backend` folder and create a `.env` file based on `.env.example`:
 
 ```bash
 cd backend
-copy .env.example .env      # Windows
-# cp .env.example .env      # Mac/Linux
+copy .env.example .env      # Windows PowerShell/CMD
+# cp .env.example .env      # macOS/Linux
 ```
 
-Open `.env` and fill in your values:
+Open `.env` in a text editor and configure the variables:
 ```env
-GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GROQ_API_KEY=gsk_your_groq_key_here
+FINNHUB_API_KEY=your_optional_finnhub_key_here
 PORT=3001
 NODE_ENV=development
 FRONTEND_URL=http://localhost:5173
 ```
 
-> **Where to get your Groq API Key:**
-> 1. Visit https://console.groq.com
-> 2. Sign up / log in (free)
-> 3. Go to API Keys → Create API Key
-> 4. Copy it into your `.env`
-
 ---
 
-## Step 3 — Install Backend Dependencies
-
-```bash
-# From the project root
-cd backend
-npm install
-```
-
-This installs: express, better-sqlite3, groq-sdk, yahoo-finance2, zod, helmet, cors, axios, express-rate-limit, dotenv
-
----
-
-## Step 4 — Install Frontend Dependencies
-
-```bash
-# Open a new terminal
-cd frontend
-npm install
-```
-
-This installs: react, react-router-dom, tailwindcss, recharts, lucide-react, framer-motion, axios, typescript, vite
-
----
-
-## Step 5 — Start the Backend
+### Step 2: Install Backend Dependencies & Seed DB
+Install Node modules and launch the backend server:
 
 ```bash
 cd backend
+npm install
 npm run dev
 ```
 
-**Expected output:**
+**Expected Startup Output:**
 ```
-✓ Database initialized at ./data/finresearch.db
-✓ Seed data inserted (sector benchmarks, glossary, mutual funds)
-🚀 FinResearch AI Backend running on port 3001
+🗄️  Initializing database...
+✓ Database ready at ./data/finresearch.db
+
+🚀 FinResearch AI Backend running!
+   ➜ http://localhost:3001
    Environment: development
    Database: ./data/finresearch.db
 ```
 
-> The SQLite database is auto-created at `backend/data/finresearch.db` on first run.  
-> Seed data (sector benchmarks, glossary, mutual funds) is inserted automatically.
+> **Note**: The SQLite database file will be auto-generated at `backend/data/finresearch.db` on first run, and the tables will be automatically seeded with default sector benchmarks, glossary terms, and mutual fund schemas.
 
 ---
 
-## Step 6 — Start the Frontend
+### Step 3: Install Frontend Dependencies & Start Client
+In a second terminal window, install modules and start the Vite development server:
 
 ```bash
-# In a second terminal
 cd frontend
+npm install
 npm run dev
 ```
 
-**Expected output:**
+**Expected Startup Output:**
 ```
   VITE v5.x.x  ready in xxx ms
+
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
 ```
 
+Now, navigate to **http://localhost:5173** in your web browser.
+
 ---
 
-## Step 7 — Verify the Application
+## 🔌 API Verification & Testing
 
-### Check Backend Health
+Use `curl` or PowerShell `Invoke-RestMethod` to verify that backend services are active:
+
+### 1. Health Status
 ```bash
 curl http://localhost:3001/api/health
 # Expected: {"success":true,"data":{"status":"ok","uptime":...}}
 ```
 
-### Check Seed Data
+### 2. Live Market Aggregator (Indices, News, Sector Performance)
 ```bash
-curl http://localhost:3001/api/sectors
-curl http://localhost:3001/api/glossary
-curl http://localhost:3001/api/funds/top
+curl http://localhost:3001/api/market-data
+```
+Verify that the output contains live index pricing for NIFTY 50 and SENSEX, parsed Moneycontrol news items, dynamic Fear & Greed index estimation, and calculated sector averages.
+
+### 3. Yahoo Finance & Finnhub Fallback Stock Lookup
+```bash
+curl http://localhost:3001/api/stock/RELIANCE.NS
+```
+For BSE:
+```bash
+curl http://localhost:3001/api/stock/500325.BO
+```
+For US stocks:
+```bash
+curl http://localhost:3001/api/stock/AAPL
 ```
 
-### Test Stock Lookup (NSE)
-```bash
-curl "http://localhost:3001/api/stock/TCS.NS"
-```
-
-### Test Stock Lookup (BSE)
-```bash
-curl "http://localhost:3001/api/stock/500325.BO"
-```
-
-### Test AI Explanation
+### 4. AI Stock Explanations (Cached in DB)
 ```bash
 curl -X POST http://localhost:3001/api/explain \
   -H "Content-Type: application/json" \
   -d '{"symbol": "TCS.NS"}'
 ```
 
-### Open the Frontend
-Navigate to **http://localhost:5173** in your browser.
-
----
-
-## Step 8 — Key Flows to Test
-
-| Flow | Steps |
-|------|-------|
-| Stock Research | Type `TCS` in search → click result → view metrics |
-| AI Explanation | On any stock page → "AI Explain" tab → "Explain this stock" |
-| Compare Stocks | Navigate to Compare → Add TCS.NS and INFY.NS |
-| Mutual Funds | Navigate to Funds → Search "HDFC" or browse top funds |
-| Sectors | Navigate to Sectors → Click IT Services |
-| Glossary | Navigate to Glossary → search "P/E" |
-| Watchlist | Navigate to Watchlist → Create list → Add stocks |
-
----
-
-## Troubleshooting
-
-### `better-sqlite3` fails to install
+### 5. Chat Assistant API (Groq)
 ```bash
-# On Windows, you may need build tools:
-npm install --global windows-build-tools
-# Or install Visual Studio Build Tools from visualstudio.microsoft.com
-```
-
-### Yahoo Finance returns no data
-- Check your internet connection
-- Some symbols require the exact suffix: `.NS` for NSE, `.BO` for BSE
-- Try: `TCS.NS`, `RELIANCE.NS`, `HDFCBANK.NS`
-- US stocks: `AAPL`, `GOOGL`, `MSFT` (no suffix needed)
-
-### Groq API errors
-- Verify `GROQ_API_KEY` in `.env` is correct
-- Free tier has rate limits — wait a moment and retry
-- The app caches explanations for 24h to minimize API calls
-
-### Port conflicts
-- Backend defaults to `3001` — change `PORT` in `.env`
-- Frontend defaults to `5173` — change in `vite.config.ts`
-
-### Database issues
-- Delete `backend/data/finresearch.db` to reset and re-seed
-- The database is recreated automatically on next `npm run dev`
-
----
-
-## Development Notes
-
-### Hot Reload
-Both servers support hot reload:
-- Backend: uses `node --watch` (Node.js 18+ built-in)
-- Frontend: Vite HMR
-
-### API Proxy
-The Vite dev server proxies `/api/*` to `http://localhost:3001`, so frontend code uses `/api/stock/TCS.NS` without CORS issues.
-
-### Caching
-- Stock prices: 1-hour in-memory cache
-- Fundamentals: 4-hour in-memory cache  
-- AI explanations: 24-hour DB cache (SQLite)
-- Mutual fund data: 30-minute cache
-
-### Adding New Stocks to Watchlist
-The watchlist is stored in SQLite. Use the UI on the Watchlist page or call the API directly:
-```bash
-curl -X POST http://localhost:3001/api/watchlists \
+curl -X POST http://localhost:3001/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"name": "My Portfolio", "symbols": ["TCS.NS", "INFY.NS"]}'
+  -d '{"message": "What is ROCE?", "history": []}'
 ```
+
+---
+
+## 🔍 Troubleshooting & Resetting
+
+### 1. Resetting the SQLite Database
+If the database schema becomes corrupted or you wish to force re-seeding:
+1.  Stop the backend process (`Ctrl+C`).
+2.  Delete the file `backend/data/finresearch.db`.
+3.  Restart the backend with `npm run dev` to automatically recreate and re-seed.
+
+### 2. Handling 429 Too Many Requests (Yahoo Finance Rate Limits)
+The application includes multiple mechanisms to prevent hitting Yahoo rate limits:
+*   **Sequential Fetching**: Requests are resolved sequentially inside controller loops rather than firing in parallel.
+*   **Deduplication lock**: Concurrent requests for the same symbol are joined to run as a single execution.
+*   **In-Memory Caching**: Prices are cached for 1 minute; fundamentals are cached for 5 minutes.
+*   **Transparent Finnhub Fallback**: If you add `FINNHUB_API_KEY` to `.env`, the application automatically redirects calls to Finnhub if Yahoo Finance encounters a 429 or service failure.
+
+### 3. Light Theme Visibility Problems
+If borders, text input fields, or hover overlays are hard to view in light mode:
+*   Check that [index.css](file:///c:/Users/Sushanth%20Bandari/Desktop/Stock/frontend/src/index.css) has the `.dark` class rules correct.
+*   The system applies overrides specifically for light mode through the selector `html:not(.dark)` at the bottom of the stylesheet. Ensure this block is intact and compiling cleanly through Vite.
+
+---
+
+## 📦 Production Builds
+
+To compile the application for deployment:
+
+### Backend Production Launch:
+```bash
+cd backend
+npm run build # (if compiling JS) or simply run using standard node
+NODE_ENV=production node src/index.js
+```
+
+### Frontend Static Build:
+```bash
+cd frontend
+npm run build
+```
+This outputs a static single-page application in `frontend/dist` ready to be hosted on Vercel, Netlify, or AWS S3.

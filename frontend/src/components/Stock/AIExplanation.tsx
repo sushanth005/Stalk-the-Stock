@@ -29,7 +29,7 @@ export default function AIExplanation({ symbol, stockData }: AIExplanationProps)
         <div className="w-16 h-16 bg-accent-blue/10 rounded-full flex items-center justify-center mb-4 relative z-10">
           <Sparkles className="w-8 h-8 text-accent-blue" />
         </div>
-        <h3 className="text-xl font-bold text-white mb-2 relative z-10">AI Stock Analysis</h3>
+        <h3 className="text-xl font-bold text-tv-primary mb-2 relative z-10">AI Stock Analysis</h3>
         <p className="text-tv-secondary max-w-md mb-6 relative z-10">
           Get a plain-English explanation of {stockData.name}'s financial health, sector position, and key ratios powered by Groq AI.
         </p>
@@ -49,13 +49,13 @@ export default function AIExplanation({ symbol, stockData }: AIExplanationProps)
       <div className="flex justify-between items-center mb-6 border-b border-tv-border pb-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-accent-blue" />
-          <h3 className="text-lg font-semibold text-white">AI Analysis</h3>
+          <h3 className="text-lg font-semibold text-tv-primary">AI Analysis</h3>
           <span className="badge bg-tv-border text-xs ml-2">Powered by Groq</span>
         </div>
         <button 
           onClick={() => handleExplain(true)}
           disabled={loading}
-          className="text-tv-secondary hover:text-white transition-colors p-1 disabled:opacity-50"
+          className="text-tv-secondary hover:text-tv-primary transition-colors p-1 disabled:opacity-50"
           title="Regenerate explanation"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-accent-blue' : ''}`} />
