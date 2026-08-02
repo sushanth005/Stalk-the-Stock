@@ -137,9 +137,17 @@ export function getHealth(req, res) {
   });
 }
 
-async function fetchMoneycontrolNews() {
+function extractTagContent(xml, tagName) {
+  const regex = new RegExp(`<${tagName}>([\\s\\S]*?)</${tagName}>`);
+  const match = xml.match(regex);
+  if (!match) return '';
+  let content = match[1].trim();
+  return content.replace(/^<!\[CDATA\[|\]\]>$/g, '').trim();
+}
+
+async function fetchLiveMarketNews() {
   try {
-    const res = await axios.get('https://www.moneycontrol.com/rss/latestnews.xml', {
+    const res = await axios.get('https://www.livemint.com/rss/markets', {
       timeout: 10000,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
@@ -154,16 +162,12 @@ async function fetchMoneycontrolNews() {
     while ((match = itemRegex.exec(xml)) !== null && items.length < 6) {
       const itemContent = match[1];
       
-      const titleMatch = itemContent.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/) || itemContent.match(/<title>([\s\S]*?)<\/title>/);
-      const linkMatch = itemContent.match(/<link>([\s\S]*?)<\/link>/);
-      const pubDateMatch = itemContent.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
-      const sourceMatch = itemContent.match(/<source>([\s\S]*?)<\/source>/);
+      const title = extractTagContent(itemContent, 'title');
+      const link = extractTagContent(itemContent, 'link');
+      const pubDateStr = extractTagContent(itemContent, 'pubDate');
+      const source = extractTagContent(itemContent, 'source') || 'Livemint';
       
-      if (titleMatch) {
-        let title = titleMatch[1].trim();
-        title = title.replace(/^<!\[CDATA\[|\]\]>$/g, '');
-        
-        let pubDateStr = pubDateMatch ? pubDateMatch[1].trim() : 'Just now';
+      if (title) {
         let timeAgo = 'Recent';
         try {
           const date = new Date(pubDateStr);
@@ -182,8 +186,8 @@ async function fetchMoneycontrolNews() {
         items.push({
           id: items.length + 1,
           title: title,
-          link: linkMatch ? linkMatch[1].trim() : '#',
-          source: sourceMatch ? sourceMatch[1].trim() : 'Moneycontrol',
+          link: link || '#',
+          source: source,
           time: timeAgo,
           sentiment: title.match(/gain|jump|rise|up|profit|buy|bull/i) ? 'positive' :
                      title.match(/drop|fall|down|loss|sell|bear/i) ? 'negative' : 'neutral'
@@ -193,14 +197,14 @@ async function fetchMoneycontrolNews() {
     
     if (items.length > 0) return items;
   } catch (err) {
-    console.error('[MarketData] Moneycontrol RSS error:', err.message);
+    console.error('[MarketData] Livemint RSS error:', err.message);
   }
   
   return [
-    { id: 1, title: 'RBI maintains status quo on repo rate, signals prolonged pause', source: 'Moneycontrol', time: '2h ago', sentiment: 'neutral' },
-    { id: 2, title: 'IT sector Q3 earnings beat expectations led by large deal wins', source: 'Moneycontrol', time: '4h ago', sentiment: 'positive' },
-    { id: 3, title: 'Auto sales show signs of rural recovery in December', source: 'Moneycontrol', time: '5h ago', sentiment: 'positive' },
-    { id: 4, title: 'Global inflation concerns weigh on emerging markets', source: 'Moneycontrol', time: '8h ago', sentiment: 'negative' },
+    { id: 1, title: 'RBI maintains status quo on repo rate, signals prolonged pause', source: 'Livemint', time: '2h ago', sentiment: 'neutral' },
+    { id: 2, title: 'IT sector Q3 earnings beat expectations led by large deal wins', source: 'Livemint', time: '4h ago', sentiment: 'positive' },
+    { id: 3, title: 'Auto sales show signs of rural recovery in December', source: 'Livemint', time: '5h ago', sentiment: 'positive' },
+    { id: 4, title: 'Global inflation concerns weigh on emerging markets', source: 'Livemint', time: '8h ago', sentiment: 'negative' },
   ];
 }
 
@@ -278,8 +282,8 @@ export async function getMarketData(req, res) {
       trend: sec.change >= 0 ? 'up' : 'down'
     }));
     
-    // 7. Moneycontrol RSS News
-    const news = await fetchMoneycontrolNews();
+    // 7. Livemint RSS News
+    const news = await fetchLiveMarketNews();
     
     return success(res, {
       nifty: nifty ? { price: nifty.price, change: nifty.change_pct } : null,
