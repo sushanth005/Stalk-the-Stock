@@ -20,16 +20,62 @@ export async function searchFunds(req, res) {
     // Also search mfapi.in
     const apiResults = await mfSearch(q);
 
-    // Merge: DB results first, then API results (dedup by scheme_code)
+    // Merge: DB results first, then API results (dedup by scheme_code), limit total to 9
     const dbCodes = new Set(dbResults.map((f) => String(f.scheme_code)));
-    const merged = [
+    const apiFiltered = apiResults
+      .filter((f) => !dbCodes.has(f.scheme_code))
+      .slice(0, Math.max(0, 9 - dbResults.length));
+
+    const mergedToEnrich = [
       ...dbResults,
-      ...apiResults
-        .filter((f) => !dbCodes.has(f.scheme_code))
-        .map((f) => ({ scheme_code: f.scheme_code, name: f.name })),
+      ...apiFiltered.map((f) => ({ scheme_code: f.scheme_code, name: f.name })),
     ];
 
-    return success(res, merged);
+    const enrichedMerged = [];
+    for (const fund of mergedToEnrich) {
+      if (fund.nav !== undefined) {
+        enrichedMerged.push(fund);
+      } else {
+        try {
+          const detail = await getFundDetails(fund.scheme_code);
+          if (detail) {
+            let risk = 'Moderate';
+            const cat = (detail.category || '').toLowerCase();
+            if (cat.includes('equity') || cat.includes('small cap') || cat.includes('mid cap') || cat.includes('growth')) {
+              risk = 'Very High';
+            } else if (cat.includes('hybrid') || cat.includes('balanced')) {
+              risk = 'High';
+            } else if (cat.includes('debt') || cat.includes('bond')) {
+              risk = 'Moderate';
+            } else if (cat.includes('liquid') || cat.includes('treasury')) {
+              risk = 'Low';
+            }
+            
+            enrichedMerged.push({
+              scheme_code: fund.scheme_code,
+              name: detail.name || fund.name,
+              fund_house: detail.fund_house || 'Indian Mutual Fund',
+              category: detail.category || 'Mutual Fund',
+              subcategory: detail.category || 'Direct Plan',
+              risk,
+              nav: detail.nav || 10.0,
+              returns_1y: detail.returns_1y || 0.0,
+              returns_3y: detail.returns_3y || 0.0,
+              returns_5y: detail.returns_5y || 0.0,
+              aum: fund.aum || 12450, // default placeholder
+              min_sip: 500
+            });
+          } else {
+            enrichedMerged.push(fund);
+          }
+        } catch (err) {
+          console.error(`Failed to enrich fund ${fund.scheme_code}:`, err.message);
+          enrichedMerged.push(fund);
+        }
+      }
+    }
+
+    return success(res, enrichedMerged);
   } catch (err) {
     console.error('[FundController] searchFunds error:', err);
     return error(res, 'Failed to search funds');
