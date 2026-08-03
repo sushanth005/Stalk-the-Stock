@@ -8,6 +8,12 @@ export function useWatchlists() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchWatchlists = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setWatchlists([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -76,25 +82,26 @@ export function useWatchlistStocks(id: number | null) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchStocks = useCallback(async () => {
     if (id === null) {
       setStocks([]);
       return;
     }
-    const fetchStocks = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const data = await getWatchlistStocks(id);
-        setStocks(data);
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch watchlist stocks');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStocks();
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await getWatchlistStocks(id);
+      setStocks(data);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch watchlist stocks');
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
-  return { stocks, loading, error };
+  useEffect(() => {
+    fetchStocks();
+  }, [fetchStocks]);
+
+  return { stocks, loading, error, refetch: fetchStocks };
 }

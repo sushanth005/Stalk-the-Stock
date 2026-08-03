@@ -91,10 +91,12 @@ export function initializeDb() {
 
     CREATE TABLE IF NOT EXISTS watchlists (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
       name TEXT,
       symbols TEXT,
       created_at INTEGER,
-      updated_at INTEGER
+      updated_at INTEGER,
+      FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS users (
@@ -105,6 +107,13 @@ export function initializeDb() {
       created_at INTEGER
     );
   `);
+
+  // Migrate existing databases if user_id column is missing
+  try {
+    db.prepare('ALTER TABLE watchlists ADD COLUMN user_id INTEGER').run();
+  } catch (err) {
+    // Column already exists or table doesn't exist
+  }
 
   dbInstance = db;
   return db;

@@ -166,7 +166,7 @@ export default function SectorsPage() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                     {activeSectorDetail.benchmarks.map((benchmark: any, i: number) => (
-                      <div key={i} className="card p-4.5 bg-tv-panel/60 border border-tv-border/30 flex flex-col justify-between hover:border-accent-green/30 transition-all hover:shadow-[0_0_15px_rgba(57,181,73,0.05)]">
+                      <div key={i} className="card p-4 sm:p-4.5 bg-tv-panel/60 border border-tv-border/30 flex flex-col justify-between hover:border-accent-green/30 transition-all hover:shadow-[0_0_15px_rgba(57,181,73,0.05)]">
                         <div>
                           <div className="flex justify-between items-start mb-2">
                             <h4 className="font-bold text-tv-primary text-sm leading-tight">{getRatioLabel(benchmark.key_ratio)}</h4>
@@ -186,10 +186,10 @@ export default function SectorsPage() {
                             <div className="absolute -top-0.5 w-1 h-2.5 bg-tv-secondary left-1/4 rounded-full" />
                             <div className="absolute -top-0.5 w-1 h-2.5 bg-tv-secondary right-1/4 rounded-full" />
                           </div>
-                          <div className="flex justify-between text-[9px] text-tv-muted mt-1 font-medium">
-                            <span>Low</span>
-                            <span>Healthy Range</span>
-                            <span>High</span>
+                          <div className="flex justify-between text-[8px] sm:text-[9px] text-tv-muted mt-1 font-semibold">
+                            <span className="w-1/3 text-left">Low</span>
+                            <span className="w-1/3 text-center whitespace-nowrap">Healthy Range</span>
+                            <span className="w-1/3 text-right">High</span>
                           </div>
                         </div>
                       </div>

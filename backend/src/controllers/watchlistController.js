@@ -11,7 +11,7 @@ const watchlistSchema = z.object({
 export async function getWatchlists(req, res) {
   try {
     const db = getDb();
-    const rows = db.prepare('SELECT * FROM watchlists ORDER BY created_at DESC').all();
+    const rows = db.prepare('SELECT * FROM watchlists WHERE user_id = ? ORDER BY created_at DESC').all(req.user.id);
     const watchlists = rows.map((row) => ({
       ...row,
       symbols: JSON.parse(row.symbols || '[]'),
@@ -32,11 +32,11 @@ export async function createWatchlist(req, res) {
     const now = Date.now();
 
     const result = db.prepare(`
-      INSERT INTO watchlists (name, symbols, created_at, updated_at)
-      VALUES (?, ?, ?, ?)
-    `).run(name, JSON.stringify(symbols.map((s) => s.toUpperCase())), now, now);
+      INSERT INTO watchlists (user_id, name, symbols, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(req.user.id, name, JSON.stringify(symbols.map((s) => s.toUpperCase())), now, now);
 
-    const created = db.prepare('SELECT * FROM watchlists WHERE id = ?').get(result.lastInsertRowid);
+    const created = db.prepare('SELECT * FROM watchlists WHERE id = ? AND user_id = ?').get(result.lastInsertRowid, req.user.id);
     return success(res, { ...created, symbols: JSON.parse(created.symbols) }, 201);
   } catch (err) {
     return error(res, 'Failed to create watchlist');
@@ -47,7 +47,7 @@ export async function updateWatchlist(req, res) {
   try {
     const { id } = req.params;
     const db = getDb();
-    const existing = db.prepare('SELECT * FROM watchlists WHERE id = ?').get(id);
+    const existing = db.prepare('SELECT * FROM watchlists WHERE id = ? AND user_id = ?').get(id, req.user.id);
     if (!existing) return error(res, 'Watchlist not found', 404);
 
     const { name, symbols } = req.body;
@@ -59,9 +59,10 @@ export async function updateWatchlist(req, res) {
     updates.push('updated_at = ?');
     values.push(Date.now());
     values.push(id);
+    values.push(req.user.id);
 
-    db.prepare(`UPDATE watchlists SET ${updates.join(', ')} WHERE id = ?`).run(...values);
-    const updated = db.prepare('SELECT * FROM watchlists WHERE id = ?').get(id);
+    db.prepare(`UPDATE watchlists SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`).run(...values);
+    const updated = db.prepare('SELECT * FROM watchlists WHERE id = ? AND user_id = ?').get(id, req.user.id);
     return success(res, { ...updated, symbols: JSON.parse(updated.symbols) });
   } catch (err) {
     return error(res, 'Failed to update watchlist');
@@ -72,9 +73,9 @@ export async function deleteWatchlist(req, res) {
   try {
     const { id } = req.params;
     const db = getDb();
-    const existing = db.prepare('SELECT id FROM watchlists WHERE id = ?').get(id);
+    const existing = db.prepare('SELECT id FROM watchlists WHERE id = ? AND user_id = ?').get(id, req.user.id);
     if (!existing) return error(res, 'Watchlist not found', 404);
-    db.prepare('DELETE FROM watchlists WHERE id = ?').run(id);
+    db.prepare('DELETE FROM watchlists WHERE id = ? AND user_id = ?').run(id, req.user.id);
     return success(res, { deleted: true });
   } catch (err) {
     return error(res, 'Failed to delete watchlist');
@@ -85,7 +86,7 @@ export async function getWatchlistStocks(req, res) {
   try {
     const { id } = req.params;
     const db = getDb();
-    const watchlist = db.prepare('SELECT * FROM watchlists WHERE id = ?').get(id);
+    const watchlist = db.prepare('SELECT * FROM watchlists WHERE id = ? AND user_id = ?').get(id, req.user.id);
     if (!watchlist) return error(res, 'Watchlist not found', 404);
 
     const symbols = JSON.parse(watchlist.symbols || '[]');

@@ -30,7 +30,7 @@ function App() {
       
       <div className="flex flex-1 z-10">
         <Sidebar />
-        <div className="flex flex-col flex-1 relative">
+        <div className="flex flex-col flex-1 relative min-w-0">
           <main className="flex-1 pb-20">
             <AnimatePresence mode="wait">
               <Routes>

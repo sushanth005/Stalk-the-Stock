@@ -65,7 +65,7 @@ export default function MarketTicker() {
   const items = [...tickerItems, ...tickerItems, ...tickerItems];
 
   return (
-    <div className="w-full bg-tv-panel/80 backdrop-blur-md border-b border-accent-green/15 overflow-hidden flex whitespace-nowrap py-2 sticky top-16 z-40">
+    <div className="w-full max-w-full bg-tv-panel/80 backdrop-blur-md border-b border-accent-green/15 overflow-hidden overflow-x-hidden flex whitespace-nowrap py-2 sticky top-16 z-40">
       <motion.div
         className="flex gap-10 items-center pl-10 animate-marquee"
         animate={{ x: [0, -1500] }}
