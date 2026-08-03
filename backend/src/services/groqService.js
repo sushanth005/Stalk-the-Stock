@@ -153,3 +153,28 @@ Response format: Markdown formatting. Use lists and bold text where helpful. Kee
   
   return response.choices[0]?.message?.content?.trim() || 'I am sorry, I am unable to answer that right now.';
 }
+
+export async function explainGlossaryTerm(term) {
+  const client = getClient();
+  const prompt = `You are a professional financial educator. Explain the financial term "${term}".
+Provide a JSON response containing precisely the following keys:
+{
+  "term": "${term}",
+  "short_explanation": "A very brief, plain-English 1-2 sentence explanation of the term for an absolute beginner.",
+  "full_explanation": "A deeper dive detailed explanation (2-3 paragraphs) including how it is calculated (if applicable), why it is important, and how investors use it.",
+  "example": "A concrete numerical or conceptual example demonstrating the term in action."
+}
+Return ONLY valid raw JSON. Do not include markdown code block syntax or extra text.`;
+
+  const response = await client.chat.completions.create({
+    model: 'llama-3.3-70b-versatile',
+    temperature: 0.2,
+    response_format: { type: 'json_object' },
+    messages: [
+      { role: 'user', content: prompt }
+    ]
+  });
+
+  const content = response.choices[0]?.message?.content?.trim();
+  return JSON.parse(content);
+}

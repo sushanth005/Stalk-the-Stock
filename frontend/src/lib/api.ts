@@ -85,6 +85,12 @@ export const getGlossary = async (): Promise<GlossaryTerm[]> => {
   return res.data.data;
 };
 
+export const explainGlossary = async (term: string): Promise<GlossaryTerm> => {
+  const res = await api.post<ApiResponse<GlossaryTerm>>(`/glossary/explain`, { term });
+  if (!res.data.success) throw new Error(res.data.error);
+  return res.data.data;
+};
+
 export const getWatchlists = async (): Promise<Watchlist[]> => {
   const res = await api.get<ApiResponse<Watchlist[]>>(`/watchlists`);
   if (!res.data.success) throw new Error(res.data.error);
