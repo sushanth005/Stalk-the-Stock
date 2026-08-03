@@ -225,7 +225,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {(marketData?.trending || popularCards).map((stock) => (
+          {(marketData?.trending || popularCards).map((stock: any) => (
             <motion.div key={stock.symbol} variants={itemVariants}>
               <Link to={`/stock/${stock.symbol}`} className="block card p-5 group relative overflow-hidden h-full">
                 {/* Glow effect on hover */}
@@ -273,7 +273,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {(marketData?.sectors || mockSectors).map((sector, i) => (
+            {(marketData?.sectors || mockSectors).map((sector: any, i: number) => (
               <motion.div key={i} variants={itemVariants} className="card p-4 flex items-center justify-between group cursor-pointer hover:bg-white/5">
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-lg ${sector.trend === 'up' ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative'}`}>
@@ -307,8 +307,12 @@ export default function HomePage() {
             {/* Auto-scrolling container mock (using simple CSS animation or just static with hover for this demo) */}
             <div className="absolute inset-0 p-1 overflow-y-auto hidden-scrollbar">
               <div className="space-y-2 pt-4 pb-4">
-                {(marketData?.news || mockNews).map((news) => (
-                  <div key={news.id} className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group">
+                {(marketData?.news || mockNews).map((news: any) => (
+                  <div 
+                    key={news.id} 
+                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(news.title)}`, '_blank')}
+                    className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group"
+                  >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-semibold text-accent-light bg-accent-green/10 px-2 py-0.5 rounded uppercase tracking-wider">{news.source}</span>
                       <span className="text-xs text-tv-secondary flex items-center gap-1">
@@ -328,8 +332,12 @@ export default function HomePage() {
                   </div>
                 ))}
                 {/* Duplicate for scrolling effect mock */}
-                 {(marketData?.news || mockNews).map((news) => (
-                  <div key={news.id + 'dup'} className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group">
+                 {(marketData?.news || mockNews).map((news: { id: string | number, source: string, time: string, title: string }) => (
+                  <div 
+                    key={news.id + 'dup'} 
+                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(news.title)}`, '_blank')}
+                    className="p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer group"
+                  >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-semibold text-accent-light bg-accent-green/10 px-2 py-0.5 rounded uppercase tracking-wider">{news.source}</span>
                       <span className="text-xs text-tv-secondary flex items-center gap-1">

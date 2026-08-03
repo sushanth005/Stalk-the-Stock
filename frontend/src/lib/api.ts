@@ -6,6 +6,17 @@ const api = axios.create({
   timeout: 30000,
 });
 
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -32,6 +43,12 @@ export const explainStock = async (symbol: string, forceRefresh = false): Promis
   return res.data.data.explanation;
 };
 
+export const explainComparison = async (symbols: string[]): Promise<string> => {
+  const res = await api.post<ApiResponse<any>>(`/compare/explain`, { symbols });
+  if (!res.data.success) throw new Error(res.data.error);
+  return res.data.data.analysis;
+};
+
 export const searchFunds = async (query: string): Promise<MutualFund[]> => {
   const res = await api.get<ApiResponse<MutualFund[]>>(`/funds/search?q=${encodeURIComponent(query)}`);
   if (!res.data.success) throw new Error(res.data.error);
@@ -52,6 +69,12 @@ export const getTopFunds = async (): Promise<MutualFund[]> => {
 
 export const getSectors = async (): Promise<any[]> => {
   const res = await api.get<ApiResponse<any[]>>(`/sectors`);
+  if (!res.data.success) throw new Error(res.data.error);
+  return res.data.data;
+};
+
+export const getSectorDetail = async (sector: string): Promise<any> => {
+  const res = await api.get<ApiResponse<any>>(`/sectors/${encodeURIComponent(sector)}`);
   if (!res.data.success) throw new Error(res.data.error);
   return res.data.data;
 };

@@ -13,13 +13,16 @@ Stalk the Stock enables retail investors to look up real-time stock profiles, co
 |---------|-------------|
 | 📈 **Real-Time Stock Profiles** | Comprehensive profile data, live price ticks, 52-week high/low progress gauges, and key valuation ratios for NSE, BSE, and US/Global symbols. |
 | 🤖 **AI Stock Analysis** | Generates detailed, beginner-friendly financial breakdowns of a company's debt, profitability, and valuation using Groq LLaMA 3.3. |
-| ⚖️ **Dynamic Sector Performance** | Visualizes peer ROCE, ROE, P/E, and margins benchmarked against healthy sector target ranges. Computes average sector gains/losses live. |
-| 🔄 **Multi-Stock Comparisons** | Side-by-side comparison of up to 4 stocks with grouped bar charts and downloadable CSV exports. |
-| 📰 **Live RSS News Stream** | Scrapes and parses latest headlines from Moneycontrol RSS feed, mapping live positive, neutral, or negative sentiment. |
+| 🔐 **User Authentication** | Secure signup and login flow utilizing JSON Web Tokens (JWT) for session authentication and `bcryptjs` for secure password hashing. Features a responsive, glassmorphic modal with Tab controls. |
+| ⚖️ **Dynamic Sector Performance** | Visualizes peer ROCE, ROE, P/E, and margins benchmarked against healthy sector target ranges. Enriches constituent companies list with live quotes and a dynamic **Sector Comparison Matrix** table. |
+| 🔄 **Multi-Stock Comparisons** | Side-by-side comparison of up to 4 stocks with custom metric tables and AI-powered comparative insights. |
+| 🧭 **Explore Navigation Toggle** | Sidebar is closed by default to maximize viewing area. Accessible via a header **Explore** button, accompanied by a temporary 5-second coach-mark guide overlay on launch. |
+| 📰 **Live RSS News Stream** | Scrapes and parses latest headlines from Moneycontrol RSS feed, mapping live positive, neutral, or negative sentiment. Opens Google search redirect on click. |
 | 💬 **AI Chat Assistant** | Floating widget powered by LLaMA 3.3 with conversational context history, support for fullscreen expansions, and history clearing. |
 | 📊 **Indian Mutual Funds** | Search, analyze, and browse 15+ curated classes of mutual funds via the free mfapi.in API. |
 | 📋 **Watchlist Hub** | Set up multiple custom watchlists with live price feeds. |
 | 📖 **Inline Glossary Tooltips** | Hover definitions for 10+ financial metrics (ROCE, P/E, Promotor Pledge, etc.). |
+| ↩️ **Global Page Controls** | Added dedicated back navigation buttons across all detail pages to streamline app traversals. |
 
 ### Reliability & Resilience Features
 *   **Upgraded Integration**: Upgraded to Yahoo Finance `yahoo-finance2` v4 with ESM imports and modular class initialization.
@@ -137,10 +140,18 @@ Stock/
 | `GET` | `/api/health` | Service health status |
 | `GET` | `/api/stock/:symbol` | Full stock metrics, daily ratios, and sector comparison |
 | `GET` | `/api/compare?symbols=TCS.NS,INFY.NS` | Compare side-by-side up to 4 stocks |
+| `POST` | `/api/compare/explain` | Generate side-by-side AI explanation of compared stocks |
 | `GET` | `/api/search?q=tata` | Autocomplete search for NSE/BSE/Global stocks |
 | `GET` | `/api/market-data` | Aggregates Nifty 50, Sensex, Fear/Greed, gainers/losers, trending, and news |
 | `POST` | `/api/explain` | Generate AI stock explanation `{ symbol, force_refresh? }` |
 | `POST` | `/api/chat` | AI chatbot text endpoint `{ message, history[] }` |
+
+### User Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/auth/signup` | Signup a new user account `{ email, password, username }` |
+| `POST` | `/api/auth/login` | Login user account `{ email, password }` |
+| `GET` | `/api/auth/me` | Retrieve currently authenticated user context (JWT Bearer Token required) |
 
 ### Mutual Funds & Watchlists
 | Method | Endpoint | Description |

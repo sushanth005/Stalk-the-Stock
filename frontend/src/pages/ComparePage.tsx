@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import { Stock } from '../types';
-import { compareStocks } from '../lib/api';
+import { compareStocks, explainComparison } from '../lib/api';
 import SearchBar from '../components/Search/SearchBar';
-import { X, Loader2 } from 'lucide-react';
+import { X, Loader2, Sparkles } from 'lucide-react';
 import EmptyState from '../components/UI/EmptyState';
 import { motion } from 'framer-motion';
+import BackButton from '../components/UI/BackButton';
 
 export default function ComparePage() {
   const [symbols, setSymbols] = useState<string[]>(['TCS.NS', 'INFY.NS']);
   const [stocks, setStocks] = useState<Stock[]>([]);
   const [loading, setLoading] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+  const [generatingAi, setGeneratingAi] = useState(false);
 
   React.useEffect(() => {
+    setAiAnalysis(null);
     if (symbols.length > 0) {
       setLoading(true);
       compareStocks(symbols)
@@ -25,6 +29,20 @@ export default function ComparePage() {
 
   const removeSymbol = (symbol: string) => {
     setSymbols(prev => prev.filter(s => s !== symbol));
+  };
+
+  const handleGenerateAi = async () => {
+    setGeneratingAi(true);
+    setAiAnalysis(null);
+    try {
+      const analysis = await explainComparison(symbols);
+      setAiAnalysis(analysis);
+    } catch (e) {
+      console.error(e);
+      setAiAnalysis("Failed to generate AI analysis. Please try again.");
+    } finally {
+      setGeneratingAi(false);
+    }
   };
 
   const metrics = [
@@ -43,13 +61,24 @@ export default function ComparePage() {
       exit={{ opacity: 0 }}
       className="max-w-7xl mx-auto p-4 sm:p-6"
     >
+      <BackButton />
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6 relative z-20">
         <div>
           <h1 className="text-3xl font-extrabold text-tv-primary mb-2 tracking-tight">Compare Stocks</h1>
           <p className="text-tv-secondary text-sm">Add up to 4 stocks to compare metrics side-by-side with AI analysis.</p>
         </div>
         <div className="w-full md:w-96 relative">
-           <SearchBar />
+           <SearchBar onSelect={(symbol) => {
+             if (symbols.length >= 4) {
+               alert("You can compare a maximum of 4 stocks.");
+               return;
+             }
+             if (symbols.includes(symbol)) {
+               alert("This stock is already added to comparison.");
+               return;
+             }
+             setSymbols(prev => [...prev, symbol]);
+           }} />
         </div>
       </div>
 
@@ -66,10 +95,11 @@ export default function ComparePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-          className="overflow-x-auto pb-8 relative z-10"
+          className="space-y-8 relative z-10"
         >
-          <div className="card min-w-[800px] overflow-hidden bg-tv-panel/80">
-            <table className="w-full text-left">
+          {/* Table Container */}
+          <div className="card overflow-x-auto bg-tv-panel/80">
+            <table className="w-full text-left min-w-[800px]">
               <thead>
                 <tr className="border-b border-white/5 bg-black/40">
                   <th className="p-6 text-tv-secondary font-semibold uppercase tracking-wider text-xs w-48">Metrics</th>
@@ -113,6 +143,69 @@ export default function ComparePage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* AI Analysis Section */}
+          <div className="card p-6 bg-gradient-to-br from-tv-panel/90 to-tv-panel/50 border-accent-green/20 relative overflow-hidden">
+            {/* Glow decor */}
+            <div className="absolute -right-20 -top-20 w-64 h-64 bg-accent-green/5 blur-3xl rounded-full pointer-events-none" />
+            
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 relative z-10">
+              <div>
+                <h3 className="text-xl font-bold text-tv-primary flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-accent-green animate-pulse" />
+                  AI Comparison Insights
+                </h3>
+                <p className="text-xs text-tv-secondary mt-1">
+                  Compare ratios, valuations, and get a professional analyst summary.
+                </p>
+              </div>
+              {symbols.length >= 2 && (
+                <button
+                  onClick={handleGenerateAi}
+                  disabled={generatingAi}
+                  className="btn-primary py-2.5 px-4 flex items-center gap-2 shadow-lg shadow-accent-green/10"
+                >
+                  {generatingAi ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Analysing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Generate AI Analysis</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            <div className="relative z-10">
+              {generatingAi ? (
+                <div className="space-y-3 py-4">
+                  <div className="h-4 bg-tv-border/50 rounded-full w-3/4 animate-pulse" />
+                  <div className="h-4 bg-tv-border/30 rounded-full w-5/6 animate-pulse" />
+                  <div className="h-4 bg-tv-border/40 rounded-full w-2/3 animate-pulse" />
+                </div>
+              ) : aiAnalysis ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-tv-primary leading-relaxed whitespace-pre-wrap bg-black/20 p-5 rounded-xl border border-tv-border/30 text-sm"
+                >
+                  {aiAnalysis}
+                </motion.div>
+              ) : (
+                <div className="text-center py-8 border border-dashed border-tv-border/50 rounded-xl bg-tv-bg/10">
+                  <p className="text-sm text-tv-secondary">
+                    {symbols.length < 2 
+                      ? "Select at least 2 stocks to enable AI Comparison."
+                      : "Click the button above to generate a side-by-side AI analysis."}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </motion.div>
       )}

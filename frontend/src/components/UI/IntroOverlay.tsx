@@ -46,7 +46,7 @@ export default function IntroOverlay() {
               transition={{ delay: 0.2, duration: 0.8, ease: "easeOut" }}
               className="mb-6"
             >
-              <img src="/src/logo.png" alt="Stalk the Stock" className="h-28 w-auto drop-shadow-lg" />
+              <img src="/src/logo2.png" alt="Stalk the Stock" className="h-28 w-auto drop-shadow-lg" />
             </motion.div>
 
             {/* Badge */}

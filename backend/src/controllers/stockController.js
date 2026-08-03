@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { getQuote, getProfile, getSummary } from '../services/yahooFinanceService.js';
-import { compareToSector } from '../services/sectorService.js';
+import { compareToSector, getSectorBenchmarks } from '../services/sectorService.js';
 import { success, error } from '../utils/response.js';
-import { getChatResponse } from '../services/groqService.js';
+import { getChatResponse, compareStocksExplanation } from '../services/groqService.js';
 import axios from 'axios';
 
 const symbolSchema = z.string().min(1).max(20).regex(/^[A-Z0-9.^-]+$/i);
@@ -313,5 +313,49 @@ export async function chatWithAssistant(req, res) {
   } catch (err) {
     console.error('[StockController] chatWithAssistant error:', err);
     return error(res, err.message || 'Failed to chat with AI');
+  }
+}
+
+export async function compareStocksExplain(req, res) {
+  try {
+    const { symbols } = req.body;
+    if (!symbols || !Array.isArray(symbols) || symbols.length < 2) {
+      return error(res, 'Provide at least 2 symbols for AI analysis', 400);
+    }
+    
+    const stocks = [];
+    const sectors = new Set();
+    for (const sym of symbols) {
+      const quote = await getQuote(sym);
+      const profile = await getProfile(sym);
+      const summary = await getSummary(sym);
+      if (quote) {
+        stocks.push({
+          symbol: sym,
+          name: quote.name,
+          sector: profile?.sector || null,
+          trailing_pe: summary?.trailing_pe ?? null,
+          roce: summary?.roce ?? null,
+          roe: summary?.roe ?? null,
+          debt_equity: summary?.debt_equity ?? null,
+          ebitda_margin: summary?.ebitda_margin ?? null,
+        });
+        if (profile?.sector) {
+          sectors.add(profile.sector);
+        }
+      }
+    }
+    
+    let benchmarks = [];
+    if (sectors.size > 0) {
+      const firstSector = Array.from(sectors)[0];
+      benchmarks = getSectorBenchmarks(firstSector);
+    }
+    
+    const analysis = await compareStocksExplanation(stocks, benchmarks);
+    return success(res, { analysis });
+  } catch (err) {
+    console.error('[StockController] compareStocksExplain error:', err);
+    return error(res, err.message || 'Failed to generate AI comparison');
   }
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Star, ChevronDown, ChevronRight, Building2, TrendingUp, ChevronLeft, ChevronRight as ChevronRightIcon, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSidebar } from '../../context/SidebarContext';
 
 const popularStocks = [
   'TCS.NS', 'RELIANCE.NS', 'INFY.NS', 'HDFCBANK.NS', 
@@ -9,7 +10,7 @@ const popularStocks = [
 ];
 
 export default function Sidebar() {
-  const [isOpen, setIsOpen] = useState(true);
+  const { isOpen, setIsOpen } = useSidebar();
   const [popularOpen, setPopularOpen] = useState(true);
 
   return (

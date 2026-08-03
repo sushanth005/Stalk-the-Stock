@@ -96,6 +96,14 @@ export function initializeDb() {
       created_at INTEGER,
       updated_at INTEGER
     );
+
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE,
+      password TEXT,
+      username TEXT,
+      created_at INTEGER
+    );
   `);
 
   dbInstance = db;
@@ -175,6 +183,48 @@ export function seedDb(db) {
 
   db.transaction(() => {
     for (const f of funds) insertFund.run(f);
+  })();
+
+  const insertCompany = db.prepare('INSERT OR IGNORE INTO companies (symbol, name, sector, industry, exchange, market_cap, description) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const companies = [
+    // IT Services
+    ['TCS.NS', 'Tata Consultancy Services Ltd', 'IT Services', 'Information Technology', 'NSE', 14500000000000, 'Tata Consultancy Services is an IT services, consulting and business solutions organization.'],
+    ['INFY.NS', 'Infosys Ltd', 'IT Services', 'Information Technology', 'NSE', 6800000000000, 'Infosys Limited is a digital services and consulting company.'],
+    ['WIPRO.NS', 'Wipro Ltd', 'IT Services', 'Information Technology', 'NSE', 2500000000000, 'Wipro Limited is a leading technology services and consulting company.'],
+    ['HCLTECH.NS', 'HCL Technologies Ltd', 'IT Services', 'Information Technology', 'NSE', 4000000000000, 'HCL Technologies is a leading global technology company.'],
+    ['TECHM.NS', 'Tech Mahindra Ltd', 'IT Services', 'Information Technology', 'NSE', 1200000000000, 'Tech Mahindra offers innovative and customer-centric digital experiences.'],
+
+    // Banking & NBFC
+    ['HDFCBANK.NS', 'HDFC Bank Ltd', 'Banking & NBFC', 'Banking', 'NSE', 11000000000000, 'HDFC Bank is one of India\'s leading private sector banks.'],
+    ['ICICIBANK.NS', 'ICICI Bank Ltd', 'Banking & NBFC', 'Banking', 'NSE', 7500000000000, 'ICICI Bank is a leading private sector bank in India.'],
+    ['SBIN.NS', 'State Bank of India', 'Banking & NBFC', 'Banking', 'NSE', 6500000000000, 'State Bank of India is a fortune 500 bank.'],
+    ['KOTAKBANK.NS', 'Kotak Mahindra Bank Ltd', 'Banking & NBFC', 'Banking', 'NSE', 3500000000000, 'Kotak Mahindra Bank is one of India\'s premier financial institutions.'],
+    ['BAJFINANCE.NS', 'Bajaj Finance Ltd', 'Banking & NBFC', 'NBFC', 'NSE', 4500000000000, 'Bajaj Finance is a leading non-banking financial company.'],
+
+    // FMCG
+    ['ITC.NS', 'ITC Ltd', 'FMCG', 'Consumer Goods', 'NSE', 5000000000000, 'ITC is one of India\'s foremost private sector companies.'],
+    ['HINDUNILVR.NS', 'Hindustan Unilever Ltd', 'FMCG', 'Consumer Goods', 'NSE', 5500000000000, 'Hindustan Unilever is India\'s largest Fast Moving Consumer Goods company.'],
+    ['NESTLEIND.NS', 'Nestle India Ltd', 'FMCG', 'Consumer Goods', 'NSE', 2400000000000, 'Nestle India is a subsidiary of Nestle S.A.'],
+    ['BRITANNIA.NS', 'Britannia Industries Ltd', 'FMCG', 'Consumer Goods', 'NSE', 1200000000000, 'Britannia Industries is one of India\'s leading food companies.'],
+    ['DABUR.NS', 'Dabur India Ltd', 'FMCG', 'Consumer Goods', 'NSE', 950000000000, 'Dabur India is one of the leading FMCG companies in India.'],
+
+    // Pharma
+    ['SUNPHARMA.NS', 'Sun Pharmaceutical Industries Ltd', 'Pharma', 'Pharmaceuticals', 'NSE', 3600000000000, 'Sun Pharma is the fourth largest specialty generic pharmaceutical company.'],
+    ['CIPLA.NS', 'Cipla Ltd', 'Pharma', 'Pharmaceuticals', 'NSE', 1100000000000, 'Cipla is a global pharmaceutical company.'],
+    ['DRREDDY.NS', 'Dr. Reddy\'s Laboratories Ltd', 'Pharma', 'Pharmaceuticals', 'NSE', 950000000000, 'Dr. Reddy\'s is an integrated global pharmaceutical company.'],
+    ['DIVISLAB.NS', 'Divi\'s Laboratories Ltd', 'Pharma', 'Pharmaceuticals', 'NSE', 1000000000000, 'Divi\'s Laboratories is a manufacturer of active pharmaceutical ingredients.'],
+    ['TORNTPHARM.NS', 'Torrent Pharmaceuticals Ltd', 'Pharma', 'Pharmaceuticals', 'NSE', 750000000000, 'Torrent Pharma is a leading Indian pharmaceutical company.'],
+
+    // Manufacturing
+    ['TATAMOTORS.NS', 'Tata Motors Ltd', 'Manufacturing', 'Automobiles', 'NSE', 3500000000000, 'Tata Motors is a leading global automobile manufacturer.'],
+    ['RELIANCE.NS', 'Reliance Industries Ltd', 'Manufacturing', 'Conglomerate', 'NSE', 20000000000000, 'Reliance Industries is India\'s largest private sector company.'],
+    ['LT.NS', 'Larsen & Toubro Ltd', 'Manufacturing', 'Infrastructure', 'NSE', 4800000000000, 'Larsen & Toubro is a major technology, engineering, construction manufacturing.'],
+    ['MARUTI.NS', 'Maruti Suzuki India Ltd', 'Manufacturing', 'Automobiles', 'NSE', 3200000000000, 'Maruti Suzuki is the leading passenger car manufacturer in India.'],
+    ['M&M.NS', 'Mahindra & Mahindra Ltd', 'Manufacturing', 'Automobiles', 'NSE', 2800000000000, 'Mahindra & Mahindra is a leading manufacturer of utility vehicles.']
+  ];
+
+  db.transaction(() => {
+    for (const c of companies) insertCompany.run(c);
   })();
 }
 

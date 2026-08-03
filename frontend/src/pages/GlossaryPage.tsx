@@ -3,6 +3,7 @@ import { GlossaryTerm } from '../types';
 import { getGlossary } from '../lib/api';
 import { Search, Loader2, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BackButton from '../components/UI/BackButton';
 
 export default function GlossaryPage() {
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
@@ -21,6 +22,7 @@ export default function GlossaryPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6">
+      <BackButton />
       <div className="text-center mb-10">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-tv-panel border border-tv-border mb-4">
           <BookOpen className="w-8 h-8 text-accent-blue" />

@@ -9,6 +9,7 @@ import { StockPageSkeleton } from '../components/UI/SkeletonLoader';
 import EmptyState from '../components/UI/EmptyState';
 import { AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import BackButton from '../components/UI/BackButton';
 
 export default function StockPage() {
   const { symbol } = useParams<{ symbol: string }>();
@@ -20,6 +21,7 @@ export default function StockPage() {
   if (error || !stock) {
     return (
       <div className="max-w-7xl mx-auto p-6">
+        <BackButton />
         <EmptyState 
           icon={<AlertCircle className="w-12 h-12 text-negative/50" />}
           title="Failed to load stock data"
@@ -43,6 +45,7 @@ export default function StockPage() {
       exit={{ opacity: 0 }}
       className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6"
     >
+      <BackButton />
       <StockHeader stock={stock} />
 
       <div className="border-b border-white/10 mb-8 relative">

@@ -4,6 +4,7 @@ import { Bookmark, Plus, Trash2, Loader2, ChevronRight } from 'lucide-react';
 import EmptyState from '../components/UI/EmptyState';
 import { Link } from 'react-router-dom';
 import Badge from '../components/UI/Badge';
+import BackButton from '../components/UI/BackButton';
 
 export default function WatchlistPage() {
   const { watchlists, loading, createWatchlist, deleteWatchlist } = useWatchlists();
@@ -26,6 +27,7 @@ export default function WatchlistPage() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6">
+      <BackButton />
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold text-tv-primary mb-2">Watchlists</h1>

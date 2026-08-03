@@ -43,6 +43,29 @@ export interface SectorBenchmark {
   notes: string;
 }
 
+export interface Company {
+  symbol: string;
+  name: string;
+  sector: string;
+  industry: string;
+  exchange: string;
+  market_cap: number;
+  description: string;
+  price?: number | null;
+  change_pct?: number | null;
+  pe?: number | null;
+  roce?: number | null;
+  roe?: number | null;
+  debt_equity?: number | null;
+  ebitda_margin?: number | null;
+}
+
+export interface SectorOverview {
+  sector: string;
+  benchmarks: SectorBenchmark[];
+  companies: Company[];
+}
+
 export interface GlossaryTerm {
   term: string;
   short_explanation: string;

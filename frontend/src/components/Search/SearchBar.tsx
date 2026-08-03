@@ -12,7 +12,13 @@ const placeholders = [
   "Find undervalued stocks...",
 ];
 
-export default function SearchBar({ variant = 'default' }: { variant?: 'default' | 'hero' }) {
+export default function SearchBar({ 
+  variant = 'default', 
+  onSelect 
+}: { 
+  variant?: 'default' | 'hero';
+  onSelect?: (symbol: string) => void;
+}) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -72,7 +78,11 @@ export default function SearchBar({ variant = 'default' }: { variant?: 'default'
     setQuery('');
     setFocused(false);
     inputRef.current?.blur();
-    navigate(`/stock/${symbol}`);
+    if (onSelect) {
+      onSelect(symbol);
+    } else {
+      navigate(`/stock/${symbol}`);
+    }
   };
 
   return (

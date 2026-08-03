@@ -61,15 +61,22 @@ function getRatioLabel(ratio) {
   return labels[ratio] || ratio;
 }
 
+export function getCompaniesBySector(sector) {
+  const db = getDb();
+  return db.prepare('SELECT * FROM companies WHERE sector = ? ORDER BY market_cap DESC').all(sector);
+}
+
 export function getSectorOverview() {
   const sectors = getAllSectors();
   const overview = [];
   
   for (const sector of sectors) {
     const benchmarks = getSectorBenchmarks(sector);
+    const companies = getCompaniesBySector(sector);
     overview.push({
       sector,
-      benchmarks
+      benchmarks,
+      companies
     });
   }
   return overview;
